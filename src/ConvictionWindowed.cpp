@@ -20,6 +20,23 @@
 //     menu mouse mapping follow the window.
 //   * The subclass and the ClipCursor hook are installed even with Enable=0 and then pass every
 //     message / call straight through, so ConvictionReload can switch the mod on and off live.
+//
+// Game hooks (retail 1.04 only, each anchor-checked; all left to Fusion Fix when it is installed).
+// Installed in DllMain, passing through while off:
+//   AnyAspect         0x8F1CDE jz -> jmp: windowed WM_SIZE no longer forces height = width * 9/16
+//   Borderless        UD3DRenderDevice::SetRes (vt 0xF4979C +0x64): an exclusive-fullscreen request
+//                     becomes a windowed device, and the window goes borderless at monitor size
+//   ImmediatePresent  mid 0x46ED09 in SetRes: a windowed device with the game's VSync off presents
+//                     IMMEDIATE (not at the desktop refresh)
+//   CaptureMouse      after UWindowsViewport::SetFocus 0x8F185D: windowed, capture the mouse on
+//                     focus (vtbl+0xB0 (1,1,0)) and release it on focus loss (0,0,0), as fullscreen does
+//   ConfineCursor     the ClipCursor hook keeps the game's clip only while focused
+//   FPSLimit          mid 0x42CF46 in the main loop: [ebp-24h], the minimum frame time of the
+//                     non-lockstep path. The co-op SyncSim path (0x42CF7E) never reads it, so co-op
+//                     ticks are untouched (and so is ConvictionSmooth, which renders in that path).
+//   PauseOnFocusLoss  UGameEngine::Tick (vt 0x10B7FEC +0x5C, chained): GameInfo pause 0x7F31EE when
+//                     minimised / unfocused, unpause on return if we paused. Never while networked.
+//   DpiAware          per-monitor DPI awareness, set in DllMain before the window exists
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -56,8 +73,17 @@ struct Settings {
     int posY = -100000;
     bool resizable = false;
     bool topmostFix = true; // drop WS_EX_TOPMOST when windowed
+    bool anyAspect = true;  // [Display]
+    bool borderless = true;
+    bool immediate = true;
+    bool dpiAware = true;
+    int fpsLimit = 0;       // 0 = the game's MaxFPS, -1 = monitor refresh, else 30..1000
+    bool capture = true;    // [Focus]
+    bool confine = true;
+    int pause = 1;          // 0 never, 1 minimised, 2 focus lost
 } g_s;
 volatile bool g_enabled = true;  // [Windowed] Enable; off = the subclass and hooks pass everything through
+bool g_fusion = false;           // Fusion Fix installed: the game hooks are its job
 
 void LoadSettings(bool log) {
     g_enabled = GetPrivateProfileIntA("Windowed", "Enable", 1, g_ini) != 0;
@@ -73,10 +99,25 @@ void LoadSettings(bool log) {
     g_s.posX = (int)ReadFloat("Windowed", "X", -100000.0f);
     g_s.posY = (int)ReadFloat("Windowed", "Y", -100000.0f);
     g_s.resizable = GetPrivateProfileIntA("Windowed", "Resizable", 0, g_ini) != 0;
+    g_s.anyAspect = GetPrivateProfileIntA("Display", "AnyAspect", 1, g_ini) != 0;
+    g_s.borderless = GetPrivateProfileIntA("Display", "Borderless", 1, g_ini) != 0;
+    g_s.immediate = GetPrivateProfileIntA("Display", "ImmediatePresent", 1, g_ini) != 0;
+    g_s.dpiAware = GetPrivateProfileIntA("Display", "DpiAware", 1, g_ini) != 0;
+    g_s.fpsLimit = GetPrivateProfileIntA("Display", "FPSLimit", 0, g_ini);
+    if (g_s.fpsLimit < -1) g_s.fpsLimit = -1;
+    if (g_s.fpsLimit > 0 && g_s.fpsLimit < 30) g_s.fpsLimit = 30;
+    if (g_s.fpsLimit > 1000) g_s.fpsLimit = 1000;
+    g_s.capture = GetPrivateProfileIntA("Focus", "CaptureMouse", 1, g_ini) != 0;
+    g_s.confine = GetPrivateProfileIntA("Focus", "ConfineCursor", 1, g_ini) != 0;
+    g_s.pause = GetPrivateProfileIntA("Focus", "PauseOnFocusLoss", 1, g_ini);
+    if (g_s.pause < 0 || g_s.pause > 2) g_s.pause = 1;
     if (log)
-        Log("Settings: Enable=%d AltEnter=%d F11=%d StartMode=%d Width=%d Height=%d Scale=%.2f X=%d Y=%d Resizable=%d",
+        Log("Settings: Enable=%d AltEnter=%d F11=%d StartMode=%d Width=%d Height=%d Scale=%.2f X=%d Y=%d Resizable=%d "
+            "AnyAspect=%d Borderless=%d ImmediatePresent=%d DpiAware=%d FPSLimit=%d CaptureMouse=%d ConfineCursor=%d "
+            "PauseOnFocusLoss=%d",
             g_enabled, g_s.altEnter, g_s.f11, g_s.startMode, g_s.width, g_s.height, g_s.scale, g_s.posX, g_s.posY,
-            g_s.resizable);
+            g_s.resizable, g_s.anyAspect, g_s.borderless, g_s.immediate, g_s.dpiAware, g_s.fpsLimit, g_s.capture,
+            g_s.confine, g_s.pause);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -107,8 +148,11 @@ bool CursorShowing() {
     return GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING);
 }
 
+// ConfineCursor: the game's clip is kept only while focused (and only in play, cursor hidden).
 BOOL WINAPI HookClipCursor(const RECT* r) {
-    if (r && g_enabled && g_windowed == 1 && CursorShowing()) r = nullptr;
+    if (r && g_enabled && g_windowed == 1 &&
+        (CursorShowing() || (!g_fusion && (!g_s.confine || !scc::GameIsForeground()))))
+        r = nullptr;
     return g_realClip(r);
 }
 
@@ -252,8 +296,10 @@ void Toggle(HWND h, const char* why) {
 }
 
 // Posted to the window: wp 1 / 2 = StartMode (watcher); from ConvictionReload: wp 3 = the windowed
-// size / position (lp = 1) or frame changed, wp 4 = the mod was switched back on.
+// size / position (lp = 1) or frame changed, wp 4 = the mod was switched back on; from SetRes:
+// wp 5 = go borderless (the game asked for fullscreen), wp 6 = the game made its window windowed.
 const UINT WM_CW_APPLY = WM_APP + 0x3C1;
+volatile LONG g_wantBorderless = 0;  // SetRes asked before the window was found
 
 // INI reload while windowed: put the window at its (new) size / position and frame.
 void ReapplyWindowed(HWND h) {
@@ -379,17 +425,27 @@ LRESULT CALLBACK SubProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             if (g_enabled && g_windowed == 1) ReapplyWindowed(h);
             return 0;
         }
-        if (wp == 4) {
-            // Switched back on: the window may have changed while the mod was off, so look again.
+        if (wp == 4 || wp == 6) {
+            // Switched back on, or the game resized its window: look again.
             if (!g_enabled || IsIconic(h)) return 0;
             bool full = LooksFullscreen(h);
             InterlockedExchange(&g_windowed, full ? 0 : 1);
             g_haveZoomRect = !full && IsZoomed(h) && GetWindowRect(h, &g_zoomRect);
             if (!full && !IsZoomed(h)) g_haveWinRect = GetWindowRect(h, &g_winRect) != 0;
-            Log("Enabled again; window is %s", full ? "fullscreen" : "windowed");
+            Log("%s; window is %s", wp == 4 ? "Enabled again" : "Game set a windowed mode", full ? "fullscreen" : "windowed");
             return 0;
         }
         if (!g_enabled) return 0;
+        if (wp == 5) {
+            InterlockedExchange(&g_wantBorderless, 0);
+            if (g_windowed != 0 && !g_inToggle) {
+                g_inToggle = true;
+                Log("Game asked for fullscreen: borderless instead");
+                GoFullscreen(h);
+                g_inToggle = false;
+            }
+            return 0;
+        }
         if (wp == 1 && g_windowed != 0) {
             InterlockedExchange(&g_windowed, 1);
             Toggle(h, "StartMode=1");
@@ -400,6 +456,328 @@ LRESULT CALLBACK SubProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     }
     return g_unicode ? CallWindowProcW(orig, h, msg, wp, lp) : CallWindowProcA(orig, h, msg, wp, lp);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Game hooks (retail 1.04)
+// ---------------------------------------------------------------------------------------------
+bool RetailExe() {
+    auto base = reinterpret_cast<const BYTE*>(GetModuleHandleA(nullptr));
+    if (reinterpret_cast<DWORD>(base) != 0x400000) return false;
+    __try {
+        auto nt = reinterpret_cast<const IMAGE_NT_HEADERS32*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
+        return nt->FileHeader.TimeDateStamp == 0x4BF6EA5E && nt->OptionalHeader.SizeOfImage == 0x1121000;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
+bool InExe(DWORD a) { return a >= 0x400000 && a < 0x400000 + 0x1121000; }
+
+// jmp rel32 at `at`, NOP-padded to n bytes (n <= 8).
+bool JmpPatch(DWORD at, const void* to, int n) {
+    BYTE b[8];
+    b[0] = 0xE9;
+    *reinterpret_cast<DWORD*>(b + 1) = reinterpret_cast<DWORD>(to) - (at + 5);
+    for (int i = 5; i < n; ++i) b[i] = 0x90;
+    return scc::WriteCodeAtomic(at, b, n);
+}
+
+// Wraps vt + slot: the expected exe function (anchor-checked), or another plugin's wrapper (chained).
+bool WrapSlot(DWORD vt, DWORD slot, DWORD fn, const char* anchor, void* hook, void** orig, const char* what) {
+    scc::PatchLock lock;
+    DWORD cur = reinterpret_cast<const DWORD*>(vt)[slot / 4];
+    if (cur == fn ? !scc::CheckBytes(fn, anchor) : InExe(cur)) {
+        Log("%s: slot %08lX holds %08lX, expected %08lX; off", what, vt + slot, cur, fn);
+        return false;
+    }
+    *orig = reinterpret_cast<void*>(cur);
+    if (!scc::PatchSlot(vt, slot, hook)) return false;
+    if (cur != fn) Log("%s: slot already wrapped by another plugin (%08lX), chained", what, cur);
+    return true;
+}
+
+// AnyAspect: one byte, switched live.
+const DWORD kAspectAt = 0x8F1CDE;
+int g_aspect = -1;  // -1 unavailable, 0 game's, 1 ours
+
+void ApplyAspect() {
+    bool want = g_enabled && g_s.anyAspect;
+    if (g_aspect < 0 || want == (g_aspect == 1)) return;
+    BYTE b = want ? 0xEB : 0x74;
+    if (scc::WriteCodeAtomic(kAspectAt, &b, 1)) g_aspect = want ? 1 : 0;
+}
+
+// Borderless: SetRes(device, viewport, w, h, fullscreen (-1 keep), a6), ret 0x14.
+using SetResFn = int(__fastcall*)(void*, void*, void*, int, int, int, int);
+SetResFn g_origSetRes;
+
+int __fastcall Hook_SetRes(void* dev, void* edx, void* vp, int w, int h, int fs, int a6) {
+    if (g_enabled && g_s.borderless && fs == 1) {
+        Log("SetRes %dx%d fullscreen -> windowed device, borderless window", w, h);
+        fs = 0;
+        InterlockedExchange(&g_wantBorderless, 1);
+        if (HWND hw = g_hwnd) PostMessageA(hw, WM_CW_APPLY, 5, 0);
+    } else if (g_enabled && fs == 0 && g_windowed == 0) {
+        if (HWND hw = g_hwnd) PostMessageA(hw, WM_CW_APPLY, 6, 0);
+    }
+    return g_origSetRes(dev, edx, vp, w, h, fs, a6);
+}
+
+// ImmediatePresent: edi = D3DPRESENT_PARAMETERS (0x141DB40), esi = device. Replaces
+// "mov [141DB68h], eax" (5 bytes).
+volatile LONG g_immediate = 0;
+DWORD g_presentRet = 0x46ED0E;
+
+__declspec(naked) void Stub_Present() {
+    __asm {
+        push edx
+        mov edx, 0x141DB68
+        mov [edx], eax
+        pop edx
+        cmp dword ptr [g_immediate], 0
+        je done
+        cmp edi, 0x141DB40
+        jne done
+        cmp dword ptr [edi + 0x20], 0  // Windowed
+        je done
+        cmp dword ptr [esi + 0x90], 0  // the game's VSync
+        jne done
+        mov dword ptr [edi + 0x34], 0x80000000  // D3DPRESENT_INTERVAL_IMMEDIATE
+    done:
+        jmp dword ptr [g_presentRet]
+    }
+}
+
+// FPSLimit: float bits of 1 / limit, 0 = the game's value. Replaces "fst [ebp-30h]; fsub [ebp-38h]".
+volatile DWORD g_limitBits = 0;
+DWORD g_limitSaved = 0;
+LONG g_limitHave = 0;
+DWORD g_limitRet = 0x42CF4C;
+
+__declspec(naked) void Stub_Limit() {
+    __asm {
+        mov eax, g_limitBits  // eax is free here (reloaded at 0x42CF66)
+        test eax, eax
+        jz restore
+        cmp dword ptr [g_limitHave], 0
+        jne set
+        push eax
+        mov eax, [ebp - 0x24]
+        mov g_limitSaved, eax
+        mov dword ptr [g_limitHave], 1
+        pop eax
+    set:
+        mov [ebp - 0x24], eax
+        jmp tail
+    restore:
+        cmp dword ptr [g_limitHave], 0
+        je tail
+        mov eax, g_limitSaved
+        mov [ebp - 0x24], eax
+        mov dword ptr [g_limitHave], 0
+    tail:
+        fst qword ptr [ebp - 0x30]
+        fsub qword ptr [ebp - 0x38]
+        jmp dword ptr [g_limitRet]
+    }
+}
+
+int MonitorHz(HWND h) {
+    MONITORINFOEXA mi;
+    mi.cbSize = sizeof(mi);
+    DEVMODEA dm{};
+    dm.dmSize = sizeof(dm);
+    HMONITOR m = h ? MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST) : MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY);
+    if (m && GetMonitorInfoA(m, &mi) && EnumDisplaySettingsA(mi.szDevice, ENUM_CURRENT_SETTINGS, &dm) &&
+        dm.dmDisplayFrequency > 1)
+        return (int)dm.dmDisplayFrequency;
+    return 0;
+}
+
+bool g_game = false;  // the game hooks are in
+
+// Live: limiter, IMMEDIATE flag (next SetRes), aspect byte.
+void ApplyGame() {
+    if (!g_game) return;
+    int fps = g_s.fpsLimit < 0 ? (g_hwnd ? MonitorHz(g_hwnd) : 0) : g_s.fpsLimit;  // refresh: once the window exists
+    float iv = g_enabled && fps > 0 ? 1.0f / (float)fps : 0.0f;
+    DWORD bits;
+    memcpy(&bits, &iv, 4);
+    g_limitBits = bits;
+    InterlockedExchange(&g_immediate, g_enabled && g_s.immediate ? 1 : 0);
+    ApplyAspect();
+}
+
+// CaptureMouse: after SetFocus(vp, focus), ret 4. Vanilla captures only when fullscreen.
+using SetFocusFn = void(__fastcall*)(BYTE*, void*, int);
+using VpIntFn = int(__fastcall*)(BYTE*, void*);
+using CaptureFn = void(__fastcall*)(BYTE*, void*, int, int, int);
+SetFocusFn g_origSetFocus;
+
+void __fastcall Hook_SetFocus(BYTE* vp, void* edx, int focus) {
+    g_origSetFocus(vp, edx, focus);
+    if (!g_enabled || !g_s.capture) return;
+    __try {
+        const DWORD* vt = *reinterpret_cast<DWORD**>(vp);
+        if (reinterpret_cast<VpIntFn>(vt[0x8C / 4])(vp, nullptr)) return;  // fullscreen: the game does it
+        int captured = *reinterpret_cast<int*>(vp + 0x40C);
+        if (focus && !captured) reinterpret_cast<CaptureFn>(vt[0xB0 / 4])(vp, nullptr, 1, 1, 0);
+        else if (!focus && captured) reinterpret_cast<CaptureFn>(vt[0xB0 / 4])(vp, nullptr, 0, 0, 0);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+}
+
+// PauseOnFocusLoss (solo): GameInfo::Pause(paused, controller, input, sound), ret 0x10.
+using TickFn = void(__fastcall*)(BYTE*, void*, float);
+using PauseFn = int(__fastcall*)(BYTE*, void*, int, void*, int, int);
+const DWORD VT_GameEngine = 0x10B7FEC, SLOT_Tick = 0x5C, FN_Tick = 0x79F0D9, FN_Pause = 0x7F31EE;
+TickFn g_origTick;
+BYTE* g_pausedGi = nullptr;  // the GameInfo we paused
+void* g_pausedBy = nullptr;  // the controller we paused with
+
+bool Networked() {
+    __try {
+        return *reinterpret_cast<volatile DWORD*>(0x142DFC4) != 0;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return true;
+    }
+}
+
+// engine -> level -> LevelInfo (actor 0) -> GameInfo; engine -> client -> viewport 0 -> controller.
+bool FindGame(BYTE* eng, BYTE** gi, BYTE** li, void** ctrl) {
+    __try {
+        BYTE* level = *reinterpret_cast<BYTE**>(eng + 0x19C);
+        if (!level) return false;
+        BYTE** actors = *reinterpret_cast<BYTE***>(level + 0x28);
+        if (!actors || *reinterpret_cast<int*>(level + 0x2C) < 1 || !actors[0]) return false;
+        BYTE* L = actors[0];
+        BYTE* G = *reinterpret_cast<BYTE**>(L + 0x7FC);
+        if (!G || *reinterpret_cast<BYTE**>(G + 0x130) != L) return false;
+        BYTE* client = *reinterpret_cast<BYTE**>(eng + 0x44);
+        if (!client) return false;
+        BYTE** vps = *reinterpret_cast<BYTE***>(client + 0x2C);
+        if (!vps || *reinterpret_cast<int*>(client + 0x30) < 1 || !vps[0]) return false;
+        void* c = *reinterpret_cast<void**>(vps[0] + 0x30);
+        if (!c) return false;
+        *gi = G;
+        *li = L;
+        *ctrl = c;
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
+void PauseTick(BYTE* eng) {
+    HWND h = g_hwnd;
+    int mode = g_enabled ? g_s.pause : 0;
+    bool want = mode && h && !Networked() && (IsIconic(h) || (mode == 2 && !scc::GameIsForeground()));
+    if (want == (g_pausedGi != nullptr)) return;
+    BYTE *gi, *li;
+    void* ctrl;
+    if (!FindGame(eng, &gi, &li, &ctrl)) {
+        g_pausedGi = nullptr;  // level gone: nothing of ours is paused any more
+        return;
+    }
+    auto pause = reinterpret_cast<PauseFn>(FN_Pause);
+    __try {
+        if (want) {
+            if (*reinterpret_cast<void**>(li + 0x6D0)) return;  // already paused (menu, cutscene...)
+            pause(gi, nullptr, 1, ctrl, 1, 1);
+            g_pausedGi = gi;
+            g_pausedBy = ctrl;
+            Log("Paused (%s)", IsIconic(h) ? "minimised" : "focus lost");
+        } else {
+            if (gi == g_pausedGi && *reinterpret_cast<void**>(li + 0x6D0) == g_pausedBy) {
+                pause(gi, nullptr, 0, nullptr, 1, 1);
+                Log("Unpaused");
+            }
+            g_pausedGi = nullptr;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        g_pausedGi = nullptr;
+    }
+}
+
+void __fastcall Hook_Tick(BYTE* eng, void* edx, float dt) {
+    PauseTick(eng);
+    g_origTick(eng, edx, dt);
+}
+
+void* MakeTrampoline(DWORD target, size_t n) {
+    auto t = static_cast<BYTE*>(VirtualAlloc(nullptr, 32, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
+    if (!t) return nullptr;
+    memcpy(t, reinterpret_cast<void*>(target), n);
+    t[n] = 0xE9;
+    *reinterpret_cast<DWORD*>(t + n + 1) = (target + n) - reinterpret_cast<DWORD>(t + n + 5);
+    FlushInstructionCache(GetCurrentProcess(), t, 32);
+    return t;
+}
+
+void SetDpiAware() {
+    HMODULE u = GetModuleHandleA("user32.dll");
+    using CtxFn = BOOL(WINAPI*)(HANDLE);
+    using OldFn = BOOL(WINAPI*)();
+    auto ctx = u ? reinterpret_cast<CtxFn>(reinterpret_cast<void*>(GetProcAddress(u, "SetProcessDpiAwarenessContext"))) : nullptr;
+    if (ctx && ctx(reinterpret_cast<HANDLE>(-4))) {  // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+        Log("DPI aware (per monitor)");
+        return;
+    }
+    DWORD err = GetLastError();
+    auto old = u ? reinterpret_cast<OldFn>(reinterpret_cast<void*>(GetProcAddress(u, "SetProcessDPIAware"))) : nullptr;
+    if (old && old()) Log("DPI aware (system; per-monitor failed, error %lu)", err);
+    else Log("DPI awareness not set (error %lu; set elsewhere already?)", err);
+}
+
+// DllMain, before WinMain: every hook passes through until its setting is on.
+void InstallGame() {
+    if (!RetailExe()) {
+        Log("Game hooks: not retail 1.04, skipped");
+        return;
+    }
+    if (g_fusion) {
+        Log("Game hooks: left to Fusion Fix");
+        return;
+    }
+    if (g_enabled && g_s.dpiAware) SetDpiAware();
+    scc::PatchLock lock;
+    char done[256] = "";
+    auto add = [&](const char* what, bool ok) {
+        strncat_s(done, ok ? " " : " !", _TRUNCATE);
+        strncat_s(done, what, _TRUNCATE);
+    };
+    // AnyAspect
+    bool ok = scc::CheckBytes(0x8F1CD8, "39 B3 9C 01 00 00 74 0E 8B C7 6B C0 09 99 83 E2 0F 03 C2 C1 F8 04");
+    if (ok) g_aspect = 0;
+    add("AnyAspect", ok);
+    // Borderless
+    ok = WrapSlot(0xF4979C, 0x64, 0x46E8C7, "55 8B EC 83 EC 40 53 56 83 C8 FF", reinterpret_cast<void*>(&Hook_SetRes),
+                  reinterpret_cast<void**>(&g_origSetRes), "SetRes");
+    add("Borderless", ok);
+    // ImmediatePresent
+    ok = scc::CheckBytes(0x46ED09, "A3 68 DB 41 01 83 BE 2C 01 00 00 00") && JmpPatch(0x46ED09, &Stub_Present, 5);
+    add("ImmediatePresent", ok);
+    // CaptureMouse
+    ok = scc::CheckBytes(0x8F185D, "53 56 33 C0 33 DB 57 8B 7C 24 10 3B FB 0F 95 C0 8B F1 33 C9 39 9E 14 04 00 00") &&
+         *reinterpret_cast<const DWORD*>(0x10EAB3C + 0x8C) == 0x8EFD1F &&
+         *reinterpret_cast<const DWORD*>(0x10EAB3C + 0xB0) == 0x8F04A1;
+    if (ok) {
+        g_origSetFocus = reinterpret_cast<SetFocusFn>(MakeTrampoline(0x8F185D, 6));
+        ok = g_origSetFocus && JmpPatch(0x8F185D, reinterpret_cast<void*>(&Hook_SetFocus), 6);
+    }
+    add("CaptureMouse", ok);
+    // FPSLimit
+    ok = scc::CheckBytes(0x42CF46, "DD 55 D0 DC 65 C8 8B CF DD 55 B8 D9 5D EC") && JmpPatch(0x42CF46, &Stub_Limit, 6);
+    add("FPSLimit", ok);
+    // PauseOnFocusLoss
+    ok = scc::CheckBytes(FN_Pause, "55 8B EC 83 7D 08 00 8B 81 30 01 00 00 74 0B 8B 4D 0C 89 88 D0 06 00 00 EB 07 83 A0 D0 06 00 00 00 56 33 F6") &&
+         WrapSlot(VT_GameEngine, SLOT_Tick, FN_Tick, "55 8D 6C 24 8C 81 EC 0C 01 00 00 53 56 57 33 FF 47 57 8B F1",
+                  reinterpret_cast<void*>(&Hook_Tick), reinterpret_cast<void**>(&g_origTick), "Tick");
+    add("PauseOnFocusLoss", ok);
+    g_game = true;
+    ApplyGame();
+    Log("Game hooks (! = signature mismatch, off):%s", done);
 }
 
 struct FindCtx {
@@ -430,6 +808,21 @@ DWORD WINAPI Watcher(LPVOID) {
             vs.bottom = vs.top + GetSystemMetrics(SM_CYVIRTUALSCREEN);
             if (GetClipCursor(&clip) && !EqualRect(&clip, &vs)) ClipCursor(nullptr);
         }
+        // ConfineCursor: focus went elsewhere while the game's clip (our client rect) is on.
+        if (g_enabled && !g_fusion && g_hwnd && g_windowed == 1 && !scc::GameIsForeground()) {
+            RECT clip, cr;
+            POINT o{0, 0};
+            if (GetClipCursor(&clip) && GetClientRect(g_hwnd, &cr) && ClientToScreen(g_hwnd, &o)) {
+                OffsetRect(&cr, o.x, o.y);
+                if (EqualRect(&clip, &cr)) ClipCursor(nullptr);
+            }
+        }
+        // FPSLimit=-1 follows the monitor the window is on.
+        static ULONGLONG s_hzAt = 0;
+        if (g_hwnd && g_s.fpsLimit < 0 && GetTickCount64() - s_hzAt >= 2000) {
+            s_hzAt = GetTickCount64();
+            ApplyGame();
+        }
         if (g_hwnd && !IsWindow(g_hwnd)) {
             Log("Window %p destroyed", g_hwnd);
             g_hwnd = nullptr;
@@ -459,6 +852,8 @@ DWORD WINAPI Watcher(LPVOID) {
             Log("Subclassed window %p (%s), proc %p, rect %ld,%ld %ldx%ld, style %08lX, %s", c.found,
                 g_unicode ? "W" : "A", prev, wr.left, wr.top, wr.right - wr.left, wr.bottom - wr.top,
                 style, LooksFullscreen(c.found) ? "looks fullscreen" : "looks windowed");
+            if (g_wantBorderless && g_enabled) PostMessageA(c.found, WM_CW_APPLY, 5, 0);
+            ApplyGame();
             if (!applied && g_enabled && (g_s.startMode == 1 || g_s.startMode == 2)) {
                 applied = true;
                 Sleep(500);
@@ -484,15 +879,21 @@ DWORD WINAPI Watcher(LPVOID) {
 // Called by Conviction.Sync on the game thread whenever the INI changes. Returns 1.
 // AltEnter / F11 / Enable are read on every message. A new size, position or Resizable is posted to
 // the window: applied at once while windowed, otherwise on the next switch to windowed. StartMode
-// only acts when the window first appears.
+// only acts when the window first appears. FPSLimit, AnyAspect, CaptureMouse, ConfineCursor,
+// Borderless and PauseOnFocusLoss act at once (CaptureMouse / Borderless on the next focus change /
+// mode change); ImmediatePresent on the next device reset (window resize or mode change); DpiAware
+// only at start.
 extern "C" __declspec(dllexport) int __cdecl ConvictionReload() {
     Settings old = g_s;
     bool wasEnabled = g_enabled;
     LoadSettings(false);
+    ApplyGame();
     Log("Settings reloaded (Conviction.Sync): Enable=%d AltEnter=%d F11=%d StartMode=%d Width=%d Height=%d "
-        "Scale=%.2f X=%d Y=%d Resizable=%d",
+        "Scale=%.2f X=%d Y=%d Resizable=%d AnyAspect=%d Borderless=%d ImmediatePresent=%d FPSLimit=%d "
+        "CaptureMouse=%d ConfineCursor=%d PauseOnFocusLoss=%d",
         g_enabled, g_s.altEnter, g_s.f11, g_s.startMode, g_s.width, g_s.height, g_s.scale, g_s.posX, g_s.posY,
-        g_s.resizable);
+        g_s.resizable, g_s.anyAspect, g_s.borderless, g_s.immediate, g_s.fpsLimit, g_s.capture, g_s.confine,
+        g_s.pause);
     HWND h = g_hwnd;
     if (!h) return 1;
     bool place = old.width != g_s.width || old.height != g_s.height || old.scale != g_s.scale ||
@@ -514,6 +915,9 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     }
     Log("ConvictionWindowed loaded");
     LoadSettings(true);  // Enable=0 still installs everything; it all passes through until switched on
+    scc::g_pid = GetCurrentProcessId();
+    g_fusion = scc::FusionFixPresent();
+    if (scc::IsGameProcess()) InstallGame();
     if (HANDLE h = CreateThread(nullptr, 0, Watcher, nullptr, 0, nullptr)) CloseHandle(h);
     return TRUE;
 }
