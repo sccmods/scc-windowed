@@ -1,8 +1,8 @@
 // ConvictionWindowed - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, 32-bit).
 // Alt+Enter / F11 toggle between borderless fullscreen and a normal window, without ever asking
-// the D3D9 device for exclusive fullscreen. That makes the toggle work under DXVK (and with
-// FusionFix's WindowedMode): the device stays windowed, so the game's own Alt+Enter ->
-// "ToggleFullscreen" path does nothing useful there.
+// the D3D9 device for exclusive fullscreen. That makes the toggle work under DXVK (and when
+// another mod forces the device windowed in SetRes, so the game's own Alt+Enter ->
+// "ToggleFullscreen" path does nothing useful there).
 //
 // How it works:
 //   * A watcher thread finds this process's game window (class
@@ -21,8 +21,8 @@
 //   * The subclass and the ClipCursor hook are installed even with Enable=0 and then pass every
 //     message / call straight through, so ConvictionReload can switch the mod on and off live.
 //
-// Game hooks (retail 1.04 only, each anchor-checked; all left to Fusion Fix when it is installed).
-// Installed in DllMain, passing through while off:
+// Game hooks (retail 1.04 only, each anchor-checked; all left to another installed mod that does
+// them, scc::DoneByOther). Installed in DllMain, passing through while off:
 //   AnyAspect         0x8F1CDE jz -> jmp: windowed WM_SIZE no longer forces height = width * 9/16
 //   Borderless        UD3DRenderDevice::SetRes (vt 0xF4979C +0x64): an exclusive-fullscreen request
 //                     becomes a windowed device, and the window goes borderless at monitor size
@@ -33,7 +33,7 @@
 //   ConfineCursor     the ClipCursor hook keeps the game's clip only while focused
 //   FPSLimit          mid 0x42CF46 in the main loop: [ebp-24h], the minimum frame time of the
 //                     non-lockstep path. The co-op SyncSim path (0x42CF7E) never reads it, so co-op
-//                     ticks are untouched (and so is ConvictionSmooth, which renders in that path).
+//                     ticks are untouched (and so is anything else that renders in that path).
 //   PauseOnFocusLoss  UGameEngine::Tick (vt 0x10B7FEC +0x5C, chained): GameInfo pause 0x7F31EE when
 //                     minimised / unfocused, unpause on return if we paused. Never while networked.
 //   DpiAware          per-monitor DPI awareness, set in DllMain before the window exists
@@ -65,7 +65,7 @@ char g_dir[MAX_PATH];
 struct Settings {
     bool altEnter = true;
     bool f11 = true;
-    int startMode = 0;      // 0 = leave the window as the game/FusionFix made it, 1 = fullscreen, 2 = windowed
+    int startMode = 0;      // 0 = leave the window as the game (or another mod) made it, 1 = fullscreen, 2 = windowed
     int width = 0;          // windowed client size; 0 = Scale * monitor size
     int height = 0;
     float scale = 0.75f;
@@ -83,7 +83,7 @@ struct Settings {
     int pause = 1;          // 0 never, 1 minimised, 2 focus lost
 } g_s;
 volatile bool g_enabled = true;  // [Windowed] Enable; off = the subclass and hooks pass everything through
-bool g_fusion = false;           // Fusion Fix installed: the game hooks are its job
+const char* g_hooksElsewhere = nullptr;  // another installed mod does the game hooks (its name)
 
 void LoadSettings(bool log) {
     g_enabled = GetPrivateProfileIntA("Windowed", "Enable", 1, g_ini) != 0;
@@ -151,7 +151,7 @@ bool CursorShowing() {
 // ConfineCursor: the game's clip is kept only while focused (and only in play, cursor hidden).
 BOOL WINAPI HookClipCursor(const RECT* r) {
     if (r && g_enabled && g_windowed == 1 &&
-        (CursorShowing() || (!g_fusion && (!g_s.confine || !scc::GameIsForeground()))))
+        (CursorShowing() || (!g_hooksElsewhere && (!g_s.confine || !scc::GameIsForeground()))))
         r = nullptr;
     return g_realClip(r);
 }
@@ -184,7 +184,7 @@ void HookClipIat() {
     void** slot = (void**)(UINT_PTR)kClipIat;
     DWORD old;
     if (!VirtualProtect(slot, 4, PAGE_READWRITE, &old)) return;
-    g_realClip = (ClipCursor_t)*slot;  // may already be FusionFix's wrapper: chain it
+    g_realClip = (ClipCursor_t)*slot;  // may already be another mod's wrapper: chain it
     *slot = (void*)HookClipCursor;
     VirtualProtect(slot, 4, old, &old);
     Log("ClipCursor IAT hooked (previous %p)", g_realClip);
@@ -342,8 +342,8 @@ LRESULT CALLBACK SubProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_KEYUP:
         if (g_s.f11 && wp == VK_F11) return 0;
         break;
-    // While windowed, FusionFix or the game's resize can put the window back at the top of the
-    // screen and strip the caption. Keep our position and caption.
+    // While windowed, another mod (SetWindowPos IAT hook / its own subclass) and the game's resize
+    // put the window back at the top of the screen and strip the caption. Keep ours instead.
     case WM_STYLECHANGING:
         if (g_windowed == 1 && wp == (WPARAM)GWL_STYLE && lp) {
             STYLESTRUCT* ss = (STYLESTRUCT*)lp;
@@ -736,8 +736,8 @@ void InstallGame() {
         Log("Game hooks: not retail 1.04, skipped");
         return;
     }
-    if (g_fusion) {
-        Log("Game hooks: left to Fusion Fix");
+    if (g_hooksElsewhere) {
+        Log("Game hooks: left to %s", g_hooksElsewhere);
         return;
     }
     if (g_enabled && g_s.dpiAware) SetDpiAware();
@@ -809,7 +809,7 @@ DWORD WINAPI Watcher(LPVOID) {
             if (GetClipCursor(&clip) && !EqualRect(&clip, &vs)) ClipCursor(nullptr);
         }
         // ConfineCursor: focus went elsewhere while the game's clip (our client rect) is on.
-        if (g_enabled && !g_fusion && g_hwnd && g_windowed == 1 && !scc::GameIsForeground()) {
+        if (g_enabled && !g_hooksElsewhere && g_hwnd && g_windowed == 1 && !scc::GameIsForeground()) {
             RECT clip, cr;
             POINT o{0, 0};
             if (GetClipCursor(&clip) && GetClientRect(g_hwnd, &cr) && ClientToScreen(g_hwnd, &o)) {
@@ -835,7 +835,7 @@ DWORD WINAPI Watcher(LPVOID) {
             if (!c.found) continue;
             g_unicode = IsWindowUnicode(c.found) != 0;
             // Store the previous procedure before swapping (messages can arrive at once). If another
-            // mod (ConvictionRPC) subclassed in between, the swap returns its procedure: chain to it.
+            // mod subclassed in between, the swap returns its procedure: chain to it.
             WNDPROC prev = (WNDPROC)GetLongPtr(c.found, GWLP_WNDPROC);
             g_orig = prev;
             g_hwnd = c.found;
@@ -861,7 +861,7 @@ DWORD WINAPI Watcher(LPVOID) {
             }
             continue;
         }
-        // Another mod (FusionFix) subclasses after us and calls through to SubProc, so we stay in
+        // Another mod may subclass after us and calls through to SubProc, so we stay in
         // the chain. Never subclass again on top: its saved "previous" proc is SubProc, and
         // SubProc -> it -> SubProc would loop forever (that froze the game at start-up).
         static WNDPROC s_lastSeen = nullptr;
@@ -916,7 +916,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     Log("ConvictionWindowed loaded");
     LoadSettings(true);  // Enable=0 still installs everything; it all passes through until switched on
     scc::g_pid = GetCurrentProcessId();
-    g_fusion = scc::FusionFixPresent();
+    g_hooksElsewhere = scc::DoneByOther(scc::Job::WindowedHooks);
     if (scc::IsGameProcess()) InstallGame();
     if (HANDLE h = CreateThread(nullptr, 0, Watcher, nullptr, 0, nullptr)) CloseHandle(h);
     return TRUE;
