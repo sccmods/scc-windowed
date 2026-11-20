@@ -13,7 +13,6 @@ da=VINDUESTILSTAND
 ru=ОКОННЫЙ РЕЖИМ
 uk=ВІКОННИЙ РЕЖИМ
 zh=窗口化
-ar=وضع النافذة
 
 en=Borderless or windowed play, a frame limiter and pause when you switch away.
 fr=Jeu en fenêtre ou sans bordure, limiteur d'images et pause quand vous changez de fenêtre.
@@ -27,7 +26,6 @@ da=Spil kantløst eller i vindue, en FPS-begrænser og pause, når du skifter v�
 ru=Игра в окне или без рамки, ограничитель кадров и пауза при переключении на другое окно.
 uk=Гра у вікні чи без рамки, обмежувач кадрів і пауза, коли ви перемикаєтеся.
 zh=无边框或窗口模式、帧率限制，以及切出时暂停。
-ar=اللعب في نافذة أو بلا حواف، ومحدد للإطارات، وإيقاف مؤقت عند التبديل لنافذة أخرى.
 
 en=DISPLAY
 fr=AFFICHAGE
@@ -41,7 +39,6 @@ da=SKÆRM
 ru=ЭКРАН
 uk=ЕКРАН
 zh=显示
-ar=العرض
 
 en=FOCUS
 fr=PREMIER PLAN
@@ -55,7 +52,6 @@ da=FOKUS
 ru=ФОКУС
 uk=ФОКУС
 zh=焦点
-ar=التركيز
 
 en=ENABLE
 fr=ACTIVER
@@ -69,7 +65,6 @@ da=AKTIVÉR
 ru=ВКЛЮЧИТЬ
 uk=УВІМКНУТИ
 zh=启用
-ar=تفعيل
 
 en=Turns this mod's effect on.
 fr=Active l'effet de ce mod.
@@ -83,7 +78,6 @@ da=Slår moddens effekt til.
 ru=Включает эффект этого мода.
 uk=Вмикає дію цього моду.
 zh=开启此模组的效果。
-ar=يشغل تأثير هذا التعديل.
 
 en=ALT+ENTER SWITCHES WINDOW
 fr=ALT+ENTER BASCULE LA FENÊTRE
@@ -97,7 +91,6 @@ da=ALT+ENTER SKIFTER VINDUE
 ru=ALT+ENTER ПЕРЕКЛЮЧАЕТ ОКНО
 uk=ALT+ENTER ПЕРЕМИКАЄ ВІКНО
 zh=ALT+ENTER 切换窗口
-ar=ALT+ENTER يبدل النافذة
 
 en=Alt+Enter switches between window and fullscreen.
 fr=Alt+Enter bascule entre fenêtre et plein écran.
@@ -111,7 +104,6 @@ da=Alt+Enter skifter mellem vindue og fuld skærm.
 ru=Alt+Enter переключает между окном и полным экраном.
 uk=Alt+Enter перемикає між вікном і повним екраном.
 zh=Alt+Enter 在窗口和全屏之间切换。
-ar=Alt+Enter يبدل بين النافذة وملء الشاشة.
 
 en=F11 SWITCHES WINDOW
 fr=F11 BASCULE LA FENÊTRE
@@ -125,7 +117,6 @@ da=F11 SKIFTER VINDUE
 ru=F11 ПЕРЕКЛЮЧАЕТ ОКНО
 uk=F11 ПЕРЕМИКАЄ ВІКНО
 zh=F11 切换窗口
-ar=F11 يبدل النافذة
 
 en=F11 switches between window and fullscreen.
 fr=F11 bascule entre fenêtre et plein écran.
@@ -139,7 +130,6 @@ da=F11 skifter mellem vindue og fuld skærm.
 ru=F11 переключает между окном и полным экраном.
 uk=F11 перемикає між вікном і повним екраном.
 zh=F11 在窗口和全屏之间切换。
-ar=F11 يبدل بين النافذة وملء الشاشة.
 
 en=START AS
 fr=DÉMARRER EN
@@ -153,7 +143,6 @@ da=START SOM
 ru=РЕЖИМ ЗАПУСКА
 uk=РЕЖИМ ЗАПУСКУ
 zh=启动方式
-ar=وضع البدء
 
 en=AS IT STARTS
 fr=COMME LE JEU
@@ -167,7 +156,6 @@ da=SOM DET STARTER
 ru=КАК ЕСТЬ
 uk=ЯК Є
 zh=保持原样
-ar=كما تبدأ
 
 en=BORDERLESS
 fr=SANS BORDURE
@@ -181,7 +169,6 @@ da=KANTLØS
 ru=БЕЗ РАМКИ
 uk=БЕЗ РАМКИ
 zh=无边框
-ar=بلا حواف
 
 en=How the game window opens.
 fr=Manière dont la fenêtre du jeu s'ouvre.
@@ -195,7 +182,6 @@ da=Hvordan spilvinduet åbnes.
 ru=Как открывается окно игры.
 uk=Як відкривається вікно гри.
 zh=游戏窗口的打开方式。
-ar=طريقة فتح نافذة اللعبة.
 
 en=WINDOW WIDTH
 fr=LARGEUR DE FENÊTRE
@@ -209,7 +195,6 @@ da=VINDUESBREDDE
 ru=ШИРИНА ОКНА
 uk=ШИРИНА ВІКНА
 zh=窗口宽度
-ar=عرض النافذة
 
 en=AUTO
 fr=AUTO
@@ -223,7 +208,6 @@ da=AUTO
 ru=АВТО
 uk=АВТО
 zh=自动
-ar=تلقائي
 
 en=Exact window width. AUTO uses WINDOW SIZE.
 fr=Largeur exacte de la fenêtre. AUTO utilise TAILLE DE FENÊTRE.
@@ -237,7 +221,6 @@ da=Præcis vinduesbredde. AUTO bruger VINDUESSTØRRELSE.
 ru=Точная ширина окна. «АВТО» берет «РАЗМЕР ОКНА».
 uk=Точна ширина вікна. АВТО бере РОЗМІР ВІКНА.
 zh=精确窗口宽度。“自动”使用“窗口大小”。
-ar=عرض النافذة بدقة. تلقائي يستخدم حجم النافذة.
 
 en=WINDOW HEIGHT
 fr=HAUTEUR DE FENÊTRE
@@ -251,7 +234,6 @@ da=VINDUESHØJDE
 ru=ВЫСОТА ОКНА
 uk=ВИСОТА ВІКНА
 zh=窗口高度
-ar=ارتفاع النافذة
 
 en=Exact window height. AUTO uses WINDOW SIZE.
 fr=Hauteur exacte de la fenêtre. AUTO utilise TAILLE DE FENÊTRE.
@@ -265,7 +247,6 @@ da=Præcis vindueshøjde. AUTO bruger VINDUESSTØRRELSE.
 ru=Точная высота окна. «АВТО» берет «РАЗМЕР ОКНА».
 uk=Точна висота вікна. АВТО бере РОЗМІР ВІКНА.
 zh=精确窗口高度。“自动”使用“窗口大小”。
-ar=ارتفاع النافذة بدقة. تلقائي يستخدم حجم النافذة.
 
 en=WINDOW SIZE
 fr=TAILLE DE FENÊTRE
@@ -279,7 +260,6 @@ da=VINDUESSTØRRELSE
 ru=РАЗМЕР ОКНА
 uk=РОЗМІР ВІКНА
 zh=窗口大小
-ar=حجم النافذة
 
 en=x SCREEN
 fr=x ÉCRAN
@@ -293,7 +273,6 @@ da=x SKÆRM
 ru=x ЭКРАНА
 uk=x ЕКРАНА
 zh=x 屏幕
-ar=x الشاشة
 
 en=Window size compared to your screen. 0.75 = three quarters.
 fr=Taille de la fenêtre par rapport à votre écran. 0.75 = trois quarts.
@@ -307,7 +286,6 @@ da=Vinduesstørrelse i forhold til din skærm. 0.75 = tre fjerdedele.
 ru=Размер окна относительно экрана. 0.75 = три четверти.
 uk=Розмір вікна відносно екрана. 0.75 = три чверті.
 zh=窗口相对屏幕的大小。0.75 = 四分之三。
-ar=حجم النافذة مقارنة بشاشتك. 0.75 = ثلاثة أرباع.
 
 en=WINDOW X
 fr=FENÊTRE X
@@ -321,7 +299,6 @@ da=VINDUE X
 ru=ОКНО X
 uk=ВІКНО X
 zh=窗口 X
-ar=النافذة X
 
 en=Window position from the left.
 fr=Position de la fenêtre depuis la gauche.
@@ -335,7 +312,6 @@ da=Vinduets position fra venstre.
 ru=Положение окна от левого края.
 uk=Положення вікна від лівого краю.
 zh=窗口距左侧的位置。
-ar=موضع النافذة من اليسار.
 
 en=WINDOW Y
 fr=FENÊTRE Y
@@ -349,7 +325,6 @@ da=VINDUE Y
 ru=ОКНО Y
 uk=ВІКНО Y
 zh=窗口 Y
-ar=النافذة Y
 
 en=Window position from the top.
 fr=Position de la fenêtre depuis le haut.
@@ -363,7 +338,6 @@ da=Vinduets position fra toppen.
 ru=Положение окна от верхнего края.
 uk=Положення вікна від верхнього краю.
 zh=窗口距顶部的位置。
-ar=موضع النافذة من الأعلى.
 
 en=RESIZABLE WINDOW
 fr=FENÊTRE REDIMENSIONNABLE
@@ -377,7 +351,6 @@ da=SKALERBART VINDUE
 ru=ИЗМЕНЯЕМЫЙ РАЗМЕР
 uk=ЗМІННИЙ РОЗМІР ВІКНА
 zh=可调整窗口
-ar=نافذة قابلة للتحجيم
 
 en=Drag the window edges to resize it.
 fr=Faites glisser les bords de la fenêtre pour la redimensionner.
@@ -391,7 +364,6 @@ da=Træk i vinduets kanter for at ændre størrelsen.
 ru=Тяните края окна, чтобы изменить размер.
 uk=Тягніть краї вікна, щоб змінити розмір.
 zh=拖动窗口边缘以调整大小。
-ar=اسحب حواف النافذة لتغيير حجمها.
 
 en=BORDERLESS FULLSCREEN
 fr=PLEIN ÉCRAN SANS BORDURE
@@ -405,7 +377,6 @@ da=KANTLØS FULD SKÆRM
 ru=ПОЛНЫЙ ЭКРАН БЕЗ РАМКИ
 uk=ПОВНИЙ ЕКРАН БЕЗ РАМКИ
 zh=无边框全屏
-ar=ملء الشاشة بلا حواف
 
 en=Fullscreen is a borderless window: quick Alt+Tab.
 fr=Le plein écran est une fenêtre sans bordure : Alt+Tab rapide.
@@ -419,7 +390,6 @@ da=Fuld skærm er et kantløst vindue: hurtig Alt+Tab.
 ru=Полный экран — это окно без рамки: быстрый Alt+Tab.
 uk=Повний екран — це вікно без рамки: швидкий Alt+Tab.
 zh=全屏为无边框窗口：Alt+Tab 切换迅速。
-ar=ملء الشاشة نافذة بلا حواف: Alt+Tab سريع.
 
 en=ANY WINDOW SHAPE
 fr=TOUT FORMAT DE FENÊTRE
@@ -433,7 +403,6 @@ da=ETHVERT VINDUESFORMAT
 ru=ЛЮБАЯ ФОРМА ОКНА
 uk=БУДЬ-ЯКІ ПРОПОРЦІЇ ВІКНА
 zh=任意窗口比例
-ar=أي شكل للنافذة
 
 en=The window is not forced to 16:9.
 fr=La fenêtre n'est pas forcée en 16:9.
@@ -447,7 +416,6 @@ da=Vinduet tvinges ikke til 16:9.
 ru=Окно не подгоняется под 16:9.
 uk=Вікно не підганяється під 16:9.
 zh=窗口不会被强制为 16:9。
-ar=لا تجبر النافذة على 16:9.
 
 en=NO VSYNC IN WINDOW
 fr=SANS VSYNC EN FENÊTRE
@@ -461,7 +429,6 @@ da=INGEN VSYNC I VINDUE
 ru=БЕЗ VSYNC В ОКНЕ
 uk=БЕЗ VSYNC У ВІКНІ
 zh=窗口无垂直同步
-ar=بلا VSync في النافذة
 
 en=With VSync off, a window isn't capped to the screen refresh.
 fr=Sans VSync, une fenêtre n'est pas limitée au rafraîchissement de l'écran.
@@ -475,7 +442,6 @@ da=Med VSync slået fra er et vindue ikke låst til skærmens opdateringshastigh
 ru=При выключенной VSync окно не ограничено частотой обновления экрана.
 uk=З вимкненим VSync вікно не обмежене частотою оновлення екрана.
 zh=关闭 VSync 后，窗口帧率不受屏幕刷新率限制。
-ar=مع إيقاف VSync، لا تقيد النافذة بمعدل تحديث الشاشة.
 
 en=DPI AWARE
 fr=COMPATIBLE DPI
@@ -489,7 +455,6 @@ da=DPI-BEVIDST
 ru=УЧЕТ DPI
 uk=ВРАХОВУВАТИ DPI
 zh=DPI 感知
-ar=متوافق مع DPI
 
 en=Sharp window at any Windows display scaling.
 fr=Fenêtre nette quelle que soit la mise à l'échelle de Windows.
@@ -503,7 +468,6 @@ da=Skarpt vindue ved enhver skærmskalering i Windows.
 ru=Четкое окно при любом масштабировании экрана в Windows.
 uk=Чітке вікно за будь-якого масштабування екрана Windows.
 zh=在任意 Windows 显示缩放下窗口都清晰。
-ar=نافذة واضحة مع أي تحجيم لعرض Windows.
 
 en=FPS LIMIT
 fr=LIMITE FPS
@@ -517,7 +481,6 @@ da=FPS-GRÆNSE
 ru=ЛИМИТ FPS
 uk=ЛІМІТ FPS
 zh=FPS 上限
-ar=حد FPS
 
 en=GAME
 fr=JEU
@@ -531,7 +494,6 @@ da=SPILLET
 ru=КАК В ИГРЕ
 uk=ЯК У ГРІ
 zh=游戏默认
-ar=اللعبة
 
 en=Frame rate cap. -1 = monitor refresh.
 fr=Plafond d'images par seconde. -1 = rafraîchissement de l'écran.
@@ -545,7 +507,6 @@ da=Loft over billedhastigheden. -1 = skærmens opdateringshastighed.
 ru=Предел частоты кадров. -1 = частота монитора.
 uk=Обмеження частоти кадрів. -1 = частота монітора.
 zh=帧率上限。-1 = 显示器刷新率。
-ar=حد معدل الإطارات. -1 = تحديث الشاشة.
 
 en=CAPTURE MOUSE IN WINDOW
 fr=CAPTURER LA SOURIS EN FENÊTRE
@@ -559,7 +520,6 @@ da=FANG MUSEN I VINDUE
 ru=ЗАХВАТ МЫШИ В ОКНЕ
 uk=ЗАХОПЛЮВАТИ МИШУ У ВІКНІ
 zh=窗口内捕获鼠标
-ar=التقاط الفأرة في النافذة
 
 en=Mouse look works in a window as in fullscreen.
 fr=La visée à la souris marche en fenêtre comme en plein écran.
@@ -573,7 +533,6 @@ da=Kamerastyring med musen virker i et vindue som i fuld skærm.
 ru=Обзор мышью в окне работает как в полном экране.
 uk=Огляд мишею працює у вікні як на повному екрані.
 zh=窗口中鼠标视角与全屏时一样可用。
-ar=النظر بالفأرة يعمل في النافذة كما في ملء الشاشة.
 
 en=KEEP CURSOR IN WINDOW
 fr=GARDER LE CURSEUR DANS LA FENÊTRE
@@ -587,7 +546,6 @@ da=HOLD MARKØREN I VINDUET
 ru=КУРСОР НЕ ПОКИДАЕТ ОКНО
 uk=КУРСОР НЕ ВИХОДИТЬ З ВІКНА
 zh=光标限于窗口内
-ar=إبقاء المؤشر في النافذة
 
 en=The cursor can't leave the window while you play.
 fr=Le curseur ne peut pas quitter la fenêtre pendant le jeu.
@@ -601,7 +559,6 @@ da=Markøren kan ikke forlade vinduet, mens du spiller.
 ru=Во время игры курсор не может покинуть окно.
 uk=Курсор не може покинути вікно під час гри.
 zh=游戏时光标无法离开窗口。
-ar=لا يمكن للمؤشر مغادرة النافذة أثناء اللعب.
 
 en=PAUSE WHEN AWAY
 fr=PAUSE EN ARRIÈRE-PLAN
@@ -615,7 +572,6 @@ da=PAUSE NÅR VÆK
 ru=ПАУЗА ВНЕ ИГРЫ
 uk=ПАУЗА ПОЗА ГРОЮ
 zh=切出时暂停
-ar=إيقاف مؤقت عند المغادرة
 
 en=NEVER
 fr=JAMAIS
@@ -629,7 +585,6 @@ da=ALDRIG
 ru=НИКОГДА
 uk=НІКОЛИ
 zh=从不
-ar=أبدا
 
 en=MINIMISED
 fr=RÉDUIT
@@ -643,7 +598,6 @@ da=MINIMERET
 ru=СВЕРНУТО
 uk=ЗГОРНУТО
 zh=最小化时
-ar=عند التصغير
 
 en=FOCUS LOST
 fr=FENÊTRE INACTIVE
@@ -657,7 +611,6 @@ da=FOKUS MISTET
 ru=НЕТ ФОКУСА
 uk=ВТРАТА ФОКУСУ
 zh=失去焦点时
-ar=عند فقدان التركيز
 
 en=Pause when you switch to another window.
 fr=Pause quand vous passez à une autre fenêtre.
@@ -671,4 +624,3 @@ da=Pause, når du skifter til et andet vindue.
 ru=Пауза при переключении на другое окно.
 uk=Пауза, коли ви перемикаєтеся на інше вікно.
 zh=切换到其他窗口时暂停。
-ar=إيقاف مؤقت عند التبديل إلى نافذة أخرى.
