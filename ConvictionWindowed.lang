@@ -1,0 +1,626 @@
+# ConvictionWindowed: the INI's ;@ text in every language the mod manager offers. UTF-8.
+# One group per English text (en=...), then each language. check-ini lists what is missing.
+
+en=WINDOWED
+fr=FENÊTRÉ
+it=IN FINESTRA
+de=FENSTERMODUS
+es=MODO VENTANA
+nb=VINDUSMODUS
+nl=VENSTERMODUS
+sv=FÖNSTERLÄGE
+da=VINDUESTILSTAND
+ru=ОКОННЫЙ РЕЖИМ
+uk=ВІКОННИЙ РЕЖИМ
+zh=窗口化
+
+en=Borderless or windowed play, a frame limiter and pause when you switch away.
+fr=Jeu en fenêtre ou sans bordure, limiteur d'images et pause quand vous changez de fenêtre.
+it=Gioco in finestra o senza bordi, limitatore di frame e pausa quando passi ad altro.
+de=Randlos oder im Fenster spielen, ein Framelimiter und Pause beim Wegwechseln.
+es=Juego en ventana o sin bordes, limitador de fotogramas y pausa al cambiar de ventana.
+nb=Rammeløst spill eller i vindu, en bildefrekvensgrense og pause når du bytter vindu.
+nl=Randloos of in een venster spelen, een framelimiet en pauzeren als je wegschakelt.
+sv=Kantlöst eller fönsterläge, en bildfrekvensbegränsare och paus när du byter fönster.
+da=Spil kantløst eller i vindue, en FPS-begrænser og pause, når du skifter væk.
+ru=Игра в окне или без рамки, ограничитель кадров и пауза при переключении на другое окно.
+uk=Гра у вікні чи без рамки, обмежувач кадрів і пауза, коли ви перемикаєтеся.
+zh=无边框或窗口模式、帧率限制，以及切出时暂停。
+
+en=DISPLAY
+fr=AFFICHAGE
+it=SCHERMO
+de=ANZEIGE
+es=PANTALLA
+nb=SKJERM
+nl=BEELD
+sv=SKÄRM
+da=SKÆRM
+ru=ЭКРАН
+uk=ЕКРАН
+zh=显示
+
+en=FOCUS
+fr=PREMIER PLAN
+it=FOCUS
+de=FOKUS
+es=FOCO
+nb=FOKUS
+nl=FOCUS
+sv=FOKUS
+da=FOKUS
+ru=ФОКУС
+uk=ФОКУС
+zh=焦点
+
+en=ENABLE
+fr=ACTIVER
+it=ATTIVA
+de=AKTIVIEREN
+es=ACTIVAR
+nb=AKTIVER
+nl=INSCHAKELEN
+sv=AKTIVERA
+da=AKTIVÉR
+ru=ВКЛЮЧИТЬ
+uk=УВІМКНУТИ
+zh=启用
+
+en=Turns this mod's effect on.
+fr=Active l'effet de ce mod.
+it=Attiva l'effetto di questa mod.
+de=Schaltet die Mod ein.
+es=Activa el efecto de este mod.
+nb=Slår på effekten av modden.
+nl=Schakelt het effect van deze mod in.
+sv=Slår på moddens effekt.
+da=Slår moddens effekt til.
+ru=Включает эффект этого мода.
+uk=Вмикає дію цього моду.
+zh=开启此模组的效果。
+
+en=ALT+ENTER SWITCHES WINDOW
+fr=ALT+ENTER BASCULE LA FENÊTRE
+it=ALT+ENTER ALTERNA FINESTRA
+de=ALT+ENTER WECHSELT FENSTER
+es=ALT+ENTER CAMBIA DE VENTANA
+nb=ALT+ENTER BYTTER VINDU
+nl=ALT+ENTER WISSELT VENSTER
+sv=ALT+ENTER VÄXLAR FÖNSTER
+da=ALT+ENTER SKIFTER VINDUE
+ru=ALT+ENTER ПЕРЕКЛЮЧАЕТ ОКНО
+uk=ALT+ENTER ПЕРЕМИКАЄ ВІКНО
+zh=ALT+ENTER 切换窗口
+
+en=Alt+Enter switches between window and fullscreen.
+fr=Alt+Enter bascule entre fenêtre et plein écran.
+it=Alt+Enter alterna tra finestra e schermo intero.
+de=Alt+Enter wechselt zwischen Fenster und Vollbild.
+es=Alt+Enter alterna entre ventana y pantalla completa.
+nb=Alt+Enter bytter mellom vindu og fullskjerm.
+nl=Alt+Enter wisselt tussen venster en volledig scherm.
+sv=Alt+Enter växlar mellan fönster och helskärm.
+da=Alt+Enter skifter mellem vindue og fuld skærm.
+ru=Alt+Enter переключает между окном и полным экраном.
+uk=Alt+Enter перемикає між вікном і повним екраном.
+zh=Alt+Enter 在窗口和全屏之间切换。
+
+en=F11 SWITCHES WINDOW
+fr=F11 BASCULE LA FENÊTRE
+it=F11 ALTERNA FINESTRA
+de=F11 WECHSELT FENSTER
+es=F11 CAMBIA DE VENTANA
+nb=F11 BYTTER VINDU
+nl=F11 WISSELT VENSTER
+sv=F11 VÄXLAR FÖNSTER
+da=F11 SKIFTER VINDUE
+ru=F11 ПЕРЕКЛЮЧАЕТ ОКНО
+uk=F11 ПЕРЕМИКАЄ ВІКНО
+zh=F11 切换窗口
+
+en=F11 switches between window and fullscreen.
+fr=F11 bascule entre fenêtre et plein écran.
+it=F11 alterna tra finestra e schermo intero.
+de=F11 wechselt zwischen Fenster und Vollbild.
+es=F11 alterna entre ventana y pantalla completa.
+nb=F11 bytter mellom vindu og fullskjerm.
+nl=F11 wisselt tussen venster en volledig scherm.
+sv=F11 växlar mellan fönster och helskärm.
+da=F11 skifter mellem vindue og fuld skærm.
+ru=F11 переключает между окном и полным экраном.
+uk=F11 перемикає між вікном і повним екраном.
+zh=F11 在窗口和全屏之间切换。
+
+en=START AS
+fr=DÉMARRER EN
+it=AVVIA COME
+de=STARTEN ALS
+es=INICIAR EN
+nb=START SOM
+nl=STARTEN ALS
+sv=STARTA SOM
+da=START SOM
+ru=РЕЖИМ ЗАПУСКА
+uk=РЕЖИМ ЗАПУСКУ
+zh=启动方式
+
+en=AS IT STARTS
+fr=COMME LE JEU
+it=INVARIATO
+de=UNVERÄNDERT
+es=SEGÚN EL JUEGO
+nb=SOM DET STARTER
+nl=ZOALS HET START
+sv=SOM DET STARTAR
+da=SOM DET STARTER
+ru=КАК ЕСТЬ
+uk=ЯК Є
+zh=保持原样
+
+en=BORDERLESS
+fr=SANS BORDURE
+it=SENZA BORDI
+de=RANDLOS
+es=SIN BORDES
+nb=RAMMELØS
+nl=RANDLOOS
+sv=KANTLÖST
+da=KANTLØS
+ru=БЕЗ РАМКИ
+uk=БЕЗ РАМКИ
+zh=无边框
+
+en=How the game window opens.
+fr=Manière dont la fenêtre du jeu s'ouvre.
+it=Come si apre la finestra del gioco.
+de=Wie sich das Spielfenster öffnet.
+es=Cómo se abre la ventana del juego.
+nb=Hvordan spillvinduet åpnes.
+nl=Hoe het gamevenster opent.
+sv=Hur spelfönstret öppnas.
+da=Hvordan spilvinduet åbnes.
+ru=Как открывается окно игры.
+uk=Як відкривається вікно гри.
+zh=游戏窗口的打开方式。
+
+en=WINDOW WIDTH
+fr=LARGEUR DE FENÊTRE
+it=LARGHEZZA FINESTRA
+de=FENSTERBREITE
+es=ANCHO DE VENTANA
+nb=VINDUSBREDDE
+nl=VENSTERBREEDTE
+sv=FÖNSTERBREDD
+da=VINDUESBREDDE
+ru=ШИРИНА ОКНА
+uk=ШИРИНА ВІКНА
+zh=窗口宽度
+
+en=AUTO
+fr=AUTO
+it=AUTO
+de=AUTO
+es=AUTO
+nb=AUTO
+nl=AUTO
+sv=AUTO
+da=AUTO
+ru=АВТО
+uk=АВТО
+zh=自动
+
+en=Exact window width. AUTO uses WINDOW SIZE.
+fr=Largeur exacte de la fenêtre. AUTO utilise TAILLE DE FENÊTRE.
+it=Larghezza esatta della finestra. AUTO usa DIMENSIONE FINESTRA.
+de=Exakte Fensterbreite. AUTO nutzt FENSTERGRÖSSE.
+es=Ancho exacto de la ventana. AUTO usa TAMAÑO DE VENTANA.
+nb=Nøyaktig vindusbredde. AUTO bruker VINDUSSTØRRELSE.
+nl=Exacte vensterbreedte. AUTO gebruikt VENSTERGROOTTE.
+sv=Exakt fönsterbredd. AUTO använder FÖNSTERSTORLEK.
+da=Præcis vinduesbredde. AUTO bruger VINDUESSTØRRELSE.
+ru=Точная ширина окна. «АВТО» берет «РАЗМЕР ОКНА».
+uk=Точна ширина вікна. АВТО бере РОЗМІР ВІКНА.
+zh=精确窗口宽度。“自动”使用“窗口大小”。
+
+en=WINDOW HEIGHT
+fr=HAUTEUR DE FENÊTRE
+it=ALTEZZA FINESTRA
+de=FENSTERHÖHE
+es=ALTO DE VENTANA
+nb=VINDUSHØYDE
+nl=VENSTERHOOGTE
+sv=FÖNSTERHÖJD
+da=VINDUESHØJDE
+ru=ВЫСОТА ОКНА
+uk=ВИСОТА ВІКНА
+zh=窗口高度
+
+en=Exact window height. AUTO uses WINDOW SIZE.
+fr=Hauteur exacte de la fenêtre. AUTO utilise TAILLE DE FENÊTRE.
+it=Altezza esatta della finestra. AUTO usa DIMENSIONE FINESTRA.
+de=Exakte Fensterhöhe. AUTO nutzt FENSTERGRÖSSE.
+es=Alto exacto de la ventana. AUTO usa TAMAÑO DE VENTANA.
+nb=Nøyaktig vindushøyde. AUTO bruker VINDUSSTØRRELSE.
+nl=Exacte vensterhoogte. AUTO gebruikt VENSTERGROOTTE.
+sv=Exakt fönsterhöjd. AUTO använder FÖNSTERSTORLEK.
+da=Præcis vindueshøjde. AUTO bruger VINDUESSTØRRELSE.
+ru=Точная высота окна. «АВТО» берет «РАЗМЕР ОКНА».
+uk=Точна висота вікна. АВТО бере РОЗМІР ВІКНА.
+zh=精确窗口高度。“自动”使用“窗口大小”。
+
+en=WINDOW SIZE
+fr=TAILLE DE FENÊTRE
+it=DIMENSIONE FINESTRA
+de=FENSTERGRÖSSE
+es=TAMAÑO DE VENTANA
+nb=VINDUSSTØRRELSE
+nl=VENSTERGROOTTE
+sv=FÖNSTERSTORLEK
+da=VINDUESSTØRRELSE
+ru=РАЗМЕР ОКНА
+uk=РОЗМІР ВІКНА
+zh=窗口大小
+
+en=x SCREEN
+fr=x ÉCRAN
+it=x SCHERMO
+de=x BILDSCHIRM
+es=x PANTALLA
+nb=x SKJERM
+nl=x SCHERM
+sv=x SKÄRM
+da=x SKÆRM
+ru=x ЭКРАНА
+uk=x ЕКРАНА
+zh=x 屏幕
+
+en=Window size compared to your screen. 0.75 = three quarters.
+fr=Taille de la fenêtre par rapport à votre écran. 0.75 = trois quarts.
+it=Dimensione della finestra rispetto allo schermo. 0.75 = tre quarti.
+de=Fenstergröße im Verhältnis zum Bildschirm. 0.75 = drei Viertel.
+es=Tamaño de la ventana respecto a tu pantalla. 0.75 = tres cuartos.
+nb=Vindusstørrelse i forhold til skjermen. 0.75 = tre firedeler.
+nl=Venstergrootte ten opzichte van je scherm. 0.75 = driekwart.
+sv=Fönsterstorlek jämfört med din skärm. 0.75 = tre fjärdedelar.
+da=Vinduesstørrelse i forhold til din skærm. 0.75 = tre fjerdedele.
+ru=Размер окна относительно экрана. 0.75 = три четверти.
+uk=Розмір вікна відносно екрана. 0.75 = три чверті.
+zh=窗口相对屏幕的大小。0.75 = 四分之三。
+
+en=WINDOW X
+fr=FENÊTRE X
+it=FINESTRA X
+de=FENSTER X
+es=VENTANA X
+nb=VINDU X
+nl=VENSTER X
+sv=FÖNSTER X
+da=VINDUE X
+ru=ОКНО X
+uk=ВІКНО X
+zh=窗口 X
+
+en=Window position from the left.
+fr=Position de la fenêtre depuis la gauche.
+it=Posizione della finestra da sinistra.
+de=Fensterposition von links.
+es=Posición de la ventana desde la izquierda.
+nb=Vindusposisjon fra venstre.
+nl=Vensterpositie vanaf links.
+sv=Fönstrets position från vänster.
+da=Vinduets position fra venstre.
+ru=Положение окна от левого края.
+uk=Положення вікна від лівого краю.
+zh=窗口距左侧的位置。
+
+en=WINDOW Y
+fr=FENÊTRE Y
+it=FINESTRA Y
+de=FENSTER Y
+es=VENTANA Y
+nb=VINDU Y
+nl=VENSTER Y
+sv=FÖNSTER Y
+da=VINDUE Y
+ru=ОКНО Y
+uk=ВІКНО Y
+zh=窗口 Y
+
+en=Window position from the top.
+fr=Position de la fenêtre depuis le haut.
+it=Posizione della finestra dall'alto.
+de=Fensterposition von oben.
+es=Posición de la ventana desde arriba.
+nb=Vindusposisjon fra toppen.
+nl=Vensterpositie vanaf boven.
+sv=Fönstrets position från toppen.
+da=Vinduets position fra toppen.
+ru=Положение окна от верхнего края.
+uk=Положення вікна від верхнього краю.
+zh=窗口距顶部的位置。
+
+en=RESIZABLE WINDOW
+fr=FENÊTRE REDIMENSIONNABLE
+it=FINESTRA RIDIMENSIONABILE
+de=SKALIERBARES FENSTER
+es=VENTANA REDIMENSIONABLE
+nb=SKALERBART VINDU
+nl=AANPASBAAR VENSTER
+sv=ÄNDRINGSBAR STORLEK
+da=SKALERBART VINDUE
+ru=ИЗМЕНЯЕМЫЙ РАЗМЕР
+uk=ЗМІННИЙ РОЗМІР ВІКНА
+zh=可调整窗口
+
+en=Drag the window edges to resize it.
+fr=Faites glisser les bords de la fenêtre pour la redimensionner.
+it=Trascina i bordi della finestra per ridimensionarla.
+de=Fensterränder ziehen, um die Größe zu ändern.
+es=Arrastra los bordes de la ventana para cambiar su tamaño.
+nb=Dra i vinduskantene for å endre størrelsen.
+nl=Sleep aan de vensterranden om het formaat te wijzigen.
+sv=Dra i fönsterkanterna för att ändra storleken.
+da=Træk i vinduets kanter for at ændre størrelsen.
+ru=Тяните края окна, чтобы изменить размер.
+uk=Тягніть краї вікна, щоб змінити розмір.
+zh=拖动窗口边缘以调整大小。
+
+en=BORDERLESS FULLSCREEN
+fr=PLEIN ÉCRAN SANS BORDURE
+it=SCHERMO INTERO SENZA BORDI
+de=RANDLOSES VOLLBILD
+es=PANTALLA COMPLETA SIN BORDES
+nb=RAMMELØS FULLSKJERM
+nl=RANDLOOS VOLLEDIG SCHERM
+sv=KANTLÖS HELSKÄRM
+da=KANTLØS FULD SKÆRM
+ru=ПОЛНЫЙ ЭКРАН БЕЗ РАМКИ
+uk=ПОВНИЙ ЕКРАН БЕЗ РАМКИ
+zh=无边框全屏
+
+en=Fullscreen is a borderless window: quick Alt+Tab.
+fr=Le plein écran est une fenêtre sans bordure : Alt+Tab rapide.
+it=Lo schermo intero è una finestra senza bordi: Alt+Tab rapido.
+de=Vollbild ist ein randloses Fenster: schnelles Alt+Tab.
+es=La pantalla completa es una ventana sin bordes: Alt+Tab rápido.
+nb=Fullskjerm er et rammeløst vindu: rask Alt+Tab.
+nl=Volledig scherm is een randloos venster: snel Alt+Tab.
+sv=Helskärm är ett kantlöst fönster: snabb Alt+Tab.
+da=Fuld skærm er et kantløst vindue: hurtig Alt+Tab.
+ru=Полный экран — это окно без рамки: быстрый Alt+Tab.
+uk=Повний екран — це вікно без рамки: швидкий Alt+Tab.
+zh=全屏为无边框窗口：Alt+Tab 切换迅速。
+
+en=ANY WINDOW SHAPE
+fr=TOUT FORMAT DE FENÊTRE
+it=QUALSIASI FORMATO FINESTRA
+de=JEDES FENSTERFORMAT
+es=FORMATO DE VENTANA LIBRE
+nb=ALLE VINDUSFORMATER
+nl=ELKE VENSTERVERHOUDING
+sv=VALFRITT FÖNSTERFORMAT
+da=ETHVERT VINDUESFORMAT
+ru=ЛЮБАЯ ФОРМА ОКНА
+uk=БУДЬ-ЯКІ ПРОПОРЦІЇ ВІКНА
+zh=任意窗口比例
+
+en=The window is not forced to 16:9.
+fr=La fenêtre n'est pas forcée en 16:9.
+it=La finestra non è forzata a 16:9.
+de=Das Fenster wird nicht auf 16:9 gezwungen.
+es=La ventana no se fuerza a 16:9.
+nb=Vinduet tvinges ikke til 16:9.
+nl=Het venster wordt niet op 16:9 vastgezet.
+sv=Fönstret tvingas inte till 16:9.
+da=Vinduet tvinges ikke til 16:9.
+ru=Окно не подгоняется под 16:9.
+uk=Вікно не підганяється під 16:9.
+zh=窗口不会被强制为 16:9。
+
+en=NO VSYNC IN WINDOW
+fr=SANS VSYNC EN FENÊTRE
+it=SENZA VSYNC IN FINESTRA
+de=KEIN VSYNC IM FENSTER
+es=SIN VSYNC EN VENTANA
+nb=INGEN VSYNC I VINDU
+nl=GEEN VSYNC IN VENSTER
+sv=INGEN VSYNC I FÖNSTER
+da=INGEN VSYNC I VINDUE
+ru=БЕЗ VSYNC В ОКНЕ
+uk=БЕЗ VSYNC У ВІКНІ
+zh=窗口无垂直同步
+
+en=With VSync off, a window isn't capped to the screen refresh.
+fr=Sans VSync, une fenêtre n'est pas limitée au rafraîchissement de l'écran.
+it=Con VSync disattivato, la finestra non è limitata alla frequenza dello schermo.
+de=Mit VSync aus ist ein Fenster nicht auf die Bildwiederholrate begrenzt.
+es=Con VSync desactivado, la ventana no se limita a la frecuencia de la pantalla.
+nb=Med VSync av begrenses ikke et vindu til skjermens oppdateringsfrekvens.
+nl=Met VSync uit is een venster niet beperkt tot de verversingssnelheid van het scherm.
+sv=Med VSync av begränsas ett fönster inte till skärmens uppdateringsfrekvens.
+da=Med VSync slået fra er et vindue ikke låst til skærmens opdateringshastighed.
+ru=При выключенной VSync окно не ограничено частотой обновления экрана.
+uk=З вимкненим VSync вікно не обмежене частотою оновлення екрана.
+zh=关闭 VSync 后，窗口帧率不受屏幕刷新率限制。
+
+en=DPI AWARE
+fr=COMPATIBLE DPI
+it=COMPATIBILE DPI
+de=DPI-SKALIERUNG
+es=COMPATIBLE CON PPP
+nb=DPI-BEVISST
+nl=DPI-BEWUST
+sv=DPI-MEDVETEN
+da=DPI-BEVIDST
+ru=УЧЕТ DPI
+uk=ВРАХОВУВАТИ DPI
+zh=DPI 感知
+
+en=Sharp window at any Windows display scaling.
+fr=Fenêtre nette quelle que soit la mise à l'échelle de Windows.
+it=Finestra nitida con qualsiasi ridimensionamento dello schermo di Windows.
+de=Scharfes Fenster bei jeder Windows-Anzeigeskalierung.
+es=Ventana nítida con cualquier escalado de pantalla de Windows.
+nb=Skarpt vindu ved alle skaleringsnivåer i Windows.
+nl=Scherp venster bij elke schaalinstelling van Windows.
+sv=Skarpt fönster vid alla skalningar i Windows.
+da=Skarpt vindue ved enhver skærmskalering i Windows.
+ru=Четкое окно при любом масштабировании экрана в Windows.
+uk=Чітке вікно за будь-якого масштабування екрана Windows.
+zh=在任意 Windows 显示缩放下窗口都清晰。
+
+en=FPS LIMIT
+fr=LIMITE FPS
+it=LIMITE FPS
+de=FPS-LIMIT
+es=LÍMITE DE FPS
+nb=FPS-GRENSE
+nl=FPS-LIMIET
+sv=FPS-GRÄNS
+da=FPS-GRÆNSE
+ru=ЛИМИТ FPS
+uk=ЛІМІТ FPS
+zh=FPS 上限
+
+en=GAME
+fr=JEU
+it=GIOCO
+de=SPIEL
+es=JUEGO
+nb=SPILL
+nl=GAME
+sv=SPELET
+da=SPILLET
+ru=КАК В ИГРЕ
+uk=ЯК У ГРІ
+zh=游戏默认
+
+en=Frame rate cap. -1 = monitor refresh.
+fr=Plafond d'images par seconde. -1 = rafraîchissement de l'écran.
+it=Limite del frame rate. -1 = frequenza del monitor.
+de=Framerate-Limit. -1 = Bildwiederholrate des Monitors.
+es=Límite de fotogramas. -1 = frecuencia del monitor.
+nb=Grense for bildefrekvens. -1 = skjermens oppdateringsfrekvens.
+nl=Limiet voor de framerate. -1 = verversingssnelheid van de monitor.
+sv=Tak för bildfrekvensen. -1 = skärmens uppdateringsfrekvens.
+da=Loft over billedhastigheden. -1 = skærmens opdateringshastighed.
+ru=Предел частоты кадров. -1 = частота монитора.
+uk=Обмеження частоти кадрів. -1 = частота монітора.
+zh=帧率上限。-1 = 显示器刷新率。
+
+en=CAPTURE MOUSE IN WINDOW
+fr=CAPTURER LA SOURIS EN FENÊTRE
+it=CATTURA MOUSE IN FINESTRA
+de=MAUS IM FENSTER FANGEN
+es=CAPTURAR RATÓN EN VENTANA
+nb=FANG MUSEN I VINDU
+nl=MUIS VANGEN IN VENSTER
+sv=FÅNGA MUSEN I FÖNSTER
+da=FANG MUSEN I VINDUE
+ru=ЗАХВАТ МЫШИ В ОКНЕ
+uk=ЗАХОПЛЮВАТИ МИШУ У ВІКНІ
+zh=窗口内捕获鼠标
+
+en=Mouse look works in a window as in fullscreen.
+fr=La visée à la souris marche en fenêtre comme en plein écran.
+it=La visuale col mouse funziona in finestra come a schermo intero.
+de=Mausumsicht funktioniert im Fenster wie im Vollbild.
+es=La vista con ratón funciona en ventana igual que a pantalla completa.
+nb=Musestyring virker i vindu som i fullskjerm.
+nl=Rondkijken met de muis werkt in een venster zoals in volledig scherm.
+sv=Musstyrningen fungerar i fönster som i helskärm.
+da=Kamerastyring med musen virker i et vindue som i fuld skærm.
+ru=Обзор мышью в окне работает как в полном экране.
+uk=Огляд мишею працює у вікні як на повному екрані.
+zh=窗口中鼠标视角与全屏时一样可用。
+
+en=KEEP CURSOR IN WINDOW
+fr=GARDER LE CURSEUR DANS LA FENÊTRE
+it=CURSORE DENTRO LA FINESTRA
+de=CURSOR IM FENSTER HALTEN
+es=CURSOR DENTRO DE LA VENTANA
+nb=HOLD PEKEREN I VINDUET
+nl=CURSOR IN VENSTER HOUDEN
+sv=HÅLL MARKÖREN I FÖNSTRET
+da=HOLD MARKØREN I VINDUET
+ru=КУРСОР НЕ ПОКИДАЕТ ОКНО
+uk=КУРСОР НЕ ВИХОДИТЬ З ВІКНА
+zh=光标限于窗口内
+
+en=The cursor can't leave the window while you play.
+fr=Le curseur ne peut pas quitter la fenêtre pendant le jeu.
+it=Il cursore non può uscire dalla finestra mentre giochi.
+de=Der Cursor kann das Fenster beim Spielen nicht verlassen.
+es=El cursor no puede salir de la ventana mientras juegas.
+nb=Pekeren kan ikke forlate vinduet mens du spiller.
+nl=De cursor kan het venster niet verlaten terwijl je speelt.
+sv=Markören kan inte lämna fönstret medan du spelar.
+da=Markøren kan ikke forlade vinduet, mens du spiller.
+ru=Во время игры курсор не может покинуть окно.
+uk=Курсор не може покинути вікно під час гри.
+zh=游戏时光标无法离开窗口。
+
+en=PAUSE WHEN AWAY
+fr=PAUSE EN ARRIÈRE-PLAN
+it=PAUSA QUANDO ESCI
+de=PAUSE IM HINTERGRUND
+es=PAUSAR AL SALIR
+nb=PAUSE NÅR BORTE
+nl=PAUZEREN BIJ WEGGAAN
+sv=PAUSA NÄR DU ÄR BORTA
+da=PAUSE NÅR VÆK
+ru=ПАУЗА ВНЕ ИГРЫ
+uk=ПАУЗА ПОЗА ГРОЮ
+zh=切出时暂停
+
+en=NEVER
+fr=JAMAIS
+it=MAI
+de=NIE
+es=NUNCA
+nb=ALDRI
+nl=NOOIT
+sv=ALDRIG
+da=ALDRIG
+ru=НИКОГДА
+uk=НІКОЛИ
+zh=从不
+
+en=MINIMISED
+fr=RÉDUIT
+it=SE RIDOTTO A ICONA
+de=MINIMIERT
+es=AL MINIMIZAR
+nb=MINIMERT
+nl=GEMINIMALISEERD
+sv=MINIMERAT
+da=MINIMERET
+ru=СВЕРНУТО
+uk=ЗГОРНУТО
+zh=最小化时
+
+en=FOCUS LOST
+fr=FENÊTRE INACTIVE
+it=SE PERDE IL FOCUS
+de=FOKUS VERLOREN
+es=AL PERDER EL FOCO
+nb=FOKUS TAPT
+nl=FOCUS KWIJT
+sv=FOKUS TAPPAT
+da=FOKUS MISTET
+ru=НЕТ ФОКУСА
+uk=ВТРАТА ФОКУСУ
+zh=失去焦点时
+
+en=Pause when you switch to another window.
+fr=Pause quand vous passez à une autre fenêtre.
+it=Mette in pausa quando passi a un'altra finestra.
+de=Pausieren, wenn du zu einem anderen Fenster wechselst.
+es=Pausa al cambiar a otra ventana.
+nb=Pause når du bytter til et annet vindu.
+nl=Pauzeer als je naar een ander venster wisselt.
+sv=Pausa när du byter till ett annat fönster.
+da=Pause, når du skifter til et andet vindue.
+ru=Пауза при переключении на другое окно.
+uk=Пауза, коли ви перемикаєтеся на інше вікно.
+zh=切换到其他窗口时暂停。
