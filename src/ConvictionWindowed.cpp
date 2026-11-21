@@ -21,8 +21,9 @@
 //   * The subclass and the ClipCursor hook are installed even with Enable=0 and then pass every
 //     message / call straight through, so ConvictionReload can switch the mod on and off live.
 //
-// Game hooks (retail 1.04 only, each anchor-checked; all left to another installed mod that does
-// them, scc::DoneByOther). Installed in DllMain, passing through while off:
+// Game hooks (Conviction_game.exe 1.04, retail or Ubisoft Connect 2015: addresses here are retail, the
+// Ubisoft Connect ones are in kUbi; any other exe gets none of them. Each anchor-checked; all left to
+// another installed mod that does them, scc::DoneByOther). Installed in DllMain, passing through while off:
 //   AnyAspect         0x8F1CDE jz -> jmp: windowed WM_SIZE no longer forces height = width * 9/16
 //   Borderless        UD3DRenderDevice::SetRes (vt 0xF4979C +0x64): an exclusive-fullscreen request
 //                     becomes a windowed device, and the window goes borderless at monitor size
@@ -58,6 +59,29 @@ using scc::ReadFloat;
 namespace {
 
 char g_dir[MAX_PATH];
+
+// ---------------------------------------------------------------------------------------------
+// Game addresses per exe build
+// ---------------------------------------------------------------------------------------------
+struct Addr {
+    DWORD clipIat;                // IAT slot USER32!ClipCursor
+    DWORD aspectAnchor, aspectAt; // windowed WM_SIZE 16:9 check, its jz
+    DWORD vtRender, fnSetRes;     // UD3DRenderDevice vtable (+0x64 SetRes)
+    DWORD present, presentRet;    // "mov [pp.PresentationInterval], eax" in SetRes
+    const char* presentSig;
+    DWORD pp, ppInterval;         // D3DPRESENT_PARAMETERS, its PresentationInterval
+    DWORD setFocus;               // UWindowsViewport::SetFocus
+    DWORD vtViewport, fnIsFullscreen, fnCapture;  // UWindowsViewport vtable +0x8C / +0xB0
+    DWORD limit, limitRet;        // main loop frame-time site
+    DWORD vtEngine, fnTick, fnPause, netSession;
+};
+const Addr kRetail = {0xF298D8, 0x8F1CD8, 0x8F1CDE, 0xF4979C, 0x46E8C7, 0x46ED09, 0x46ED0E,
+                      "A3 68 DB 41 01 83 BE 2C 01 00 00 00", 0x141DB40, 0x141DB68, 0x8F185D,
+                      0x10EAB3C, 0x8EFD1F, 0x8F04A1, 0x42CF46, 0x42CF4C, 0x10B7FEC, 0x79F0D9, 0x7F31EE, 0x142DFC4};
+const Addr kUbi = {0xF298E4, 0x8F22DF, 0x8F22E5, 0xF497EC, 0x46EE7B, 0x46F2BD, 0x46F2C2,
+                   "A3 28 EC 41 01 83 BE 2C 01 00 00 00", 0x141EC00, 0x141EC28, 0x8F1E64,
+                   0x10EAB14, 0x8F0326, 0x8F0AA8, 0x42D818, 0x42D81E, 0x10B8044, 0x79F601, 0x7F3681, 0x142F084};
+const Addr* g_a = &kRetail;   // set in DllMain (InstallGame) for the running build
 
 // ---------------------------------------------------------------------------------------------
 // Settings
@@ -141,7 +165,6 @@ RECT g_zoomRect{};              // the maximized rect, kept while maximized
 // can't be reached. While windowed and the cursor is visible (menus), the confinement is dropped.
 typedef BOOL(WINAPI* ClipCursor_t)(const RECT*);
 ClipCursor_t g_realClip = nullptr;
-const DWORD kClipIat = 0xF298D8;  // Conviction_game.exe IAT slot USER32!ClipCursor
 
 bool CursorShowing() {
     CURSORINFO ci{sizeof(ci)};
@@ -157,6 +180,7 @@ BOOL WINAPI HookClipCursor(const RECT* r) {
 }
 
 void HookClipIat() {
+    const DWORD kClipIat = g_a->clipIat;
     HMODULE exe = GetModuleHandleA(nullptr);
     if ((DWORD)(UINT_PTR)exe != 0x400000) return;
     // Check that the slot really is the ClipCursor import of this build.
@@ -459,20 +483,16 @@ LRESULT CALLBACK SubProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Game hooks (retail 1.04)
+// Game hooks (retail 1.04 / Ubisoft Connect 2015; addresses in comments are retail)
 // ---------------------------------------------------------------------------------------------
-bool RetailExe() {
-    auto base = reinterpret_cast<const BYTE*>(GetModuleHandleA(nullptr));
-    if (reinterpret_cast<DWORD>(base) != 0x400000) return false;
-    __try {
-        auto nt = reinterpret_cast<const IMAGE_NT_HEADERS32*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
-        return nt->FileHeader.TimeDateStamp == 0x4BF6EA5E && nt->OptionalHeader.SizeOfImage == 0x1121000;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        return false;
-    }
+// A known exe build at 0x400000.
+bool KnownExe() {
+    return reinterpret_cast<DWORD>(GetModuleHandleA(nullptr)) == 0x400000 && scc::GameBuild() != scc::BUILD_UNKNOWN;
 }
 
-bool InExe(DWORD a) { return a >= 0x400000 && a < 0x400000 + 0x1121000; }
+bool InExe(DWORD a) {
+    return a >= 0x400000 && a < 0x400000 + (scc::GameBuild() == scc::BUILD_UBI2015 ? 0x1122000u : 0x1121000u);
+}
 
 // jmp rel32 at `at`, NOP-padded to n bytes (n <= 8).
 bool JmpPatch(DWORD at, const void* to, int n) {
@@ -497,15 +517,14 @@ bool WrapSlot(DWORD vt, DWORD slot, DWORD fn, const char* anchor, void* hook, vo
     return true;
 }
 
-// AnyAspect: one byte, switched live.
-const DWORD kAspectAt = 0x8F1CDE;
+// AnyAspect: one byte (0x8F1CDE), switched live.
 int g_aspect = -1;  // -1 unavailable, 0 game's, 1 ours
 
 void ApplyAspect() {
     bool want = g_enabled && g_s.anyAspect;
     if (g_aspect < 0 || want == (g_aspect == 1)) return;
     BYTE b = want ? 0xEB : 0x74;
-    if (scc::WriteCodeAtomic(kAspectAt, &b, 1)) g_aspect = want ? 1 : 0;
+    if (scc::WriteCodeAtomic(g_a->aspectAt, &b, 1)) g_aspect = want ? 1 : 0;
 }
 
 // Borderless: SetRes(device, viewport, w, h, fullscreen (-1 keep), a6), ret 0x14.
@@ -525,19 +544,20 @@ int __fastcall Hook_SetRes(void* dev, void* edx, void* vp, int w, int h, int fs,
 }
 
 // ImmediatePresent: edi = D3DPRESENT_PARAMETERS (0x141DB40), esi = device. Replaces
-// "mov [141DB68h], eax" (5 bytes).
+// "mov [141DB68h], eax" (5 bytes). The addresses are set for the running build in InstallGame.
 volatile LONG g_immediate = 0;
 DWORD g_presentRet = 0x46ED0E;
+DWORD g_ppInterval = 0x141DB68, g_ppBase = 0x141DB40;
 
 __declspec(naked) void Stub_Present() {
     __asm {
         push edx
-        mov edx, 0x141DB68
+        mov edx, g_ppInterval
         mov [edx], eax
         pop edx
         cmp dword ptr [g_immediate], 0
         je done
-        cmp edi, 0x141DB40
+        cmp edi, g_ppBase
         jne done
         cmp dword ptr [edi + 0x20], 0  // Windowed
         je done
@@ -631,14 +651,15 @@ void __fastcall Hook_SetFocus(BYTE* vp, void* edx, int focus) {
 // PauseOnFocusLoss (solo): GameInfo::Pause(paused, controller, input, sound), ret 0x10.
 using TickFn = void(__fastcall*)(BYTE*, void*, float);
 using PauseFn = int(__fastcall*)(BYTE*, void*, int, void*, int, int);
-const DWORD VT_GameEngine = 0x10B7FEC, SLOT_Tick = 0x5C, FN_Tick = 0x79F0D9, FN_Pause = 0x7F31EE;
+// UGameEngine vtable 0x10B7FEC +0x5C Tick 0x79F0D9, GameInfo pause 0x7F31EE (g_a for the build).
+const DWORD SLOT_Tick = 0x5C;
 TickFn g_origTick;
 BYTE* g_pausedGi = nullptr;  // the GameInfo we paused
 void* g_pausedBy = nullptr;  // the controller we paused with
 
 bool Networked() {
     __try {
-        return *reinterpret_cast<volatile DWORD*>(0x142DFC4) != 0;
+        return *reinterpret_cast<volatile DWORD*>(g_a->netSession) != 0;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return true;
     }
@@ -680,7 +701,7 @@ void PauseTick(BYTE* eng) {
         g_pausedGi = nullptr;  // level gone: nothing of ours is paused any more
         return;
     }
-    auto pause = reinterpret_cast<PauseFn>(FN_Pause);
+    auto pause = reinterpret_cast<PauseFn>(g_a->fnPause);
     __try {
         if (want) {
             if (*reinterpret_cast<void**>(li + 0x6D0)) return;  // already paused (menu, cutscene...)
@@ -732,15 +753,21 @@ void SetDpiAware() {
 
 // DllMain, before WinMain: every hook passes through until its setting is on.
 void InstallGame() {
-    if (!RetailExe()) {
-        Log("Game hooks: not retail 1.04, skipped");
+    if (!KnownExe()) {
+        Log("Game hooks: unknown game build, skipped");
         return;
     }
+    Log("Game build: %s", scc::BuildName(scc::GameBuild()));
     if (g_hooksElsewhere) {
         Log("Game hooks: left to %s", g_hooksElsewhere);
         return;
     }
     if (g_enabled && g_s.dpiAware) SetDpiAware();
+    const Addr& a = *g_a;
+    g_presentRet = a.presentRet;
+    g_ppInterval = a.ppInterval;
+    g_ppBase = a.pp;
+    g_limitRet = a.limitRet;
     scc::PatchLock lock;
     char done[256] = "";
     auto add = [&](const char* what, bool ok) {
@@ -748,31 +775,31 @@ void InstallGame() {
         strncat_s(done, what, _TRUNCATE);
     };
     // AnyAspect
-    bool ok = scc::CheckBytes(0x8F1CD8, "39 B3 9C 01 00 00 74 0E 8B C7 6B C0 09 99 83 E2 0F 03 C2 C1 F8 04");
+    bool ok = scc::CheckBytes(a.aspectAnchor, "39 B3 9C 01 00 00 74 0E 8B C7 6B C0 09 99 83 E2 0F 03 C2 C1 F8 04");
     if (ok) g_aspect = 0;
     add("AnyAspect", ok);
     // Borderless
-    ok = WrapSlot(0xF4979C, 0x64, 0x46E8C7, "55 8B EC 83 EC 40 53 56 83 C8 FF", reinterpret_cast<void*>(&Hook_SetRes),
+    ok = WrapSlot(a.vtRender, 0x64, a.fnSetRes, "55 8B EC 83 EC 40 53 56 83 C8 FF", reinterpret_cast<void*>(&Hook_SetRes),
                   reinterpret_cast<void**>(&g_origSetRes), "SetRes");
     add("Borderless", ok);
     // ImmediatePresent
-    ok = scc::CheckBytes(0x46ED09, "A3 68 DB 41 01 83 BE 2C 01 00 00 00") && JmpPatch(0x46ED09, &Stub_Present, 5);
+    ok = scc::CheckBytes(a.present, a.presentSig) && JmpPatch(a.present, &Stub_Present, 5);
     add("ImmediatePresent", ok);
     // CaptureMouse
-    ok = scc::CheckBytes(0x8F185D, "53 56 33 C0 33 DB 57 8B 7C 24 10 3B FB 0F 95 C0 8B F1 33 C9 39 9E 14 04 00 00") &&
-         *reinterpret_cast<const DWORD*>(0x10EAB3C + 0x8C) == 0x8EFD1F &&
-         *reinterpret_cast<const DWORD*>(0x10EAB3C + 0xB0) == 0x8F04A1;
+    ok = scc::CheckBytes(a.setFocus, "53 56 33 C0 33 DB 57 8B 7C 24 10 3B FB 0F 95 C0 8B F1 33 C9 39 9E 14 04 00 00") &&
+         *reinterpret_cast<const DWORD*>(a.vtViewport + 0x8C) == a.fnIsFullscreen &&
+         *reinterpret_cast<const DWORD*>(a.vtViewport + 0xB0) == a.fnCapture;
     if (ok) {
-        g_origSetFocus = reinterpret_cast<SetFocusFn>(MakeTrampoline(0x8F185D, 6));
-        ok = g_origSetFocus && JmpPatch(0x8F185D, reinterpret_cast<void*>(&Hook_SetFocus), 6);
+        g_origSetFocus = reinterpret_cast<SetFocusFn>(MakeTrampoline(a.setFocus, 6));
+        ok = g_origSetFocus && JmpPatch(a.setFocus, reinterpret_cast<void*>(&Hook_SetFocus), 6);
     }
     add("CaptureMouse", ok);
     // FPSLimit
-    ok = scc::CheckBytes(0x42CF46, "DD 55 D0 DC 65 C8 8B CF DD 55 B8 D9 5D EC") && JmpPatch(0x42CF46, &Stub_Limit, 6);
+    ok = scc::CheckBytes(a.limit, "DD 55 D0 DC 65 C8 8B CF DD 55 B8 D9 5D EC") && JmpPatch(a.limit, &Stub_Limit, 6);
     add("FPSLimit", ok);
     // PauseOnFocusLoss
-    ok = scc::CheckBytes(FN_Pause, "55 8B EC 83 7D 08 00 8B 81 30 01 00 00 74 0B 8B 4D 0C 89 88 D0 06 00 00 EB 07 83 A0 D0 06 00 00 00 56 33 F6") &&
-         WrapSlot(VT_GameEngine, SLOT_Tick, FN_Tick, "55 8D 6C 24 8C 81 EC 0C 01 00 00 53 56 57 33 FF 47 57 8B F1",
+    ok = scc::CheckBytes(a.fnPause, "55 8B EC 83 7D 08 00 8B 81 30 01 00 00 74 0B 8B 4D 0C 89 88 D0 06 00 00 EB 07 83 A0 D0 06 00 00 00 56 33 F6") &&
+         WrapSlot(a.vtEngine, SLOT_Tick, a.fnTick, "55 8D 6C 24 8C 81 EC 0C 01 00 00 53 56 57 33 FF 47 57 8B F1",
                   reinterpret_cast<void*>(&Hook_Tick), reinterpret_cast<void**>(&g_origTick), "Tick");
     add("PauseOnFocusLoss", ok);
     g_game = true;
@@ -917,6 +944,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     LoadSettings(true);  // Enable=0 still installs everything; it all passes through until switched on
     scc::g_pid = GetCurrentProcessId();
     g_hooksElsewhere = scc::DoneByOther(scc::Job::WindowedHooks);
+    if (scc::IsGameProcess() && scc::GameBuild() == scc::BUILD_UBI2015) g_a = &kUbi;
     if (scc::IsGameProcess()) InstallGame();
     if (HANDLE h = CreateThread(nullptr, 0, Watcher, nullptr, 0, nullptr)) CloseHandle(h);
     return TRUE;
