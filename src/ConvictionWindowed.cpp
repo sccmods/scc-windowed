@@ -22,8 +22,8 @@
 //     message / call straight through, so ConvictionReload can switch the mod on and off live.
 //
 // Game hooks (Conviction_game.exe 1.04, retail or Ubisoft Connect 2015: addresses here are retail, the
-// Ubisoft Connect ones are in kUbi; any other exe gets none of them. Each anchor-checked; all left to
-// another installed mod that does them, scc::DoneByOther). Installed in DllMain, passing through while off:
+// Ubisoft Connect ones are in kUbi; any other exe gets none of them. Each anchor-checked). Installed in
+// DllMain, passing through while off:
 //   AnyAspect         0x8F1CDE jz -> jmp: windowed WM_SIZE no longer forces height = width * 9/16
 //   Borderless        UD3DRenderDevice::SetRes (vt 0xF4979C +0x64): an exclusive-fullscreen request
 //                     becomes a windowed device, and the window goes borderless at monitor size
@@ -107,7 +107,6 @@ struct Settings {
     int pause = 1;          // 0 never, 1 minimised, 2 focus lost
 } g_s;
 volatile bool g_enabled = true;  // [Windowed] Enable; off = the subclass and hooks pass everything through
-const char* g_hooksElsewhere = nullptr;  // another installed mod does the game hooks (its name)
 
 void LoadSettings(bool log) {
     g_enabled = GetPrivateProfileIntA("Windowed", "Enable", 1, g_ini) != 0;
@@ -174,7 +173,7 @@ bool CursorShowing() {
 // ConfineCursor: the game's clip is kept only while focused (and only in play, cursor hidden).
 BOOL WINAPI HookClipCursor(const RECT* r) {
     if (r && g_enabled && g_windowed == 1 &&
-        (CursorShowing() || (!g_hooksElsewhere && (!g_s.confine || !scc::GameIsForeground()))))
+        (CursorShowing() || !g_s.confine || !scc::GameIsForeground()))
         r = nullptr;
     return g_realClip(r);
 }
@@ -758,10 +757,6 @@ void InstallGame() {
         return;
     }
     Log("Game build: %s", scc::BuildName(scc::GameBuild()));
-    if (g_hooksElsewhere) {
-        Log("Game hooks: left to %s", g_hooksElsewhere);
-        return;
-    }
     if (g_enabled && g_s.dpiAware) SetDpiAware();
     const Addr& a = *g_a;
     g_presentRet = a.presentRet;
@@ -836,7 +831,7 @@ DWORD WINAPI Watcher(LPVOID) {
             if (GetClipCursor(&clip) && !EqualRect(&clip, &vs)) ClipCursor(nullptr);
         }
         // ConfineCursor: focus went elsewhere while the game's clip (our client rect) is on.
-        if (g_enabled && !g_hooksElsewhere && g_hwnd && g_windowed == 1 && !scc::GameIsForeground()) {
+        if (g_enabled && g_hwnd && g_windowed == 1 && !scc::GameIsForeground()) {
             RECT clip, cr;
             POINT o{0, 0};
             if (GetClipCursor(&clip) && GetClientRect(g_hwnd, &cr) && ClientToScreen(g_hwnd, &o)) {
@@ -943,7 +938,6 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     Log("ConvictionWindowed loaded");
     LoadSettings(true);  // Enable=0 still installs everything; it all passes through until switched on
     scc::g_pid = GetCurrentProcessId();
-    g_hooksElsewhere = scc::DoneByOther(scc::Job::WindowedHooks);
     if (scc::IsGameProcess() && scc::GameBuild() == scc::BUILD_UBI2015) g_a = &kUbi;
     if (scc::IsGameProcess()) InstallGame();
     if (HANDLE h = CreateThread(nullptr, 0, Watcher, nullptr, 0, nullptr)) CloseHandle(h);
