@@ -113,7 +113,7 @@ void LoadSettings(bool log) {
     g_enabled = GetPrivateProfileIntA("Windowed", "Enable", 1, g_ini) != 0;
     g_s.altEnter = GetPrivateProfileIntA("Windowed", "AltEnter", 1, g_ini) != 0;
     g_s.f11 = GetPrivateProfileIntA("Windowed", "F11", 1, g_ini) != 0;
-    g_s.startMode = GetPrivateProfileIntA("Windowed", "StartMode", 0, g_ini);
+    g_s.startMode = GetPrivateProfileIntA("Windowed", "StartMode", 1, g_ini);
     g_s.width = GetPrivateProfileIntA("Windowed", "Width", 0, g_ini);
     g_s.height = GetPrivateProfileIntA("Windowed", "Height", 0, g_ini);
     g_s.scale = ReadFloat("Windowed", "Scale", 0.75f);
