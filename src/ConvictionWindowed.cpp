@@ -81,6 +81,9 @@ const Addr kRetail = {0xF298D8, 0x8F1CD8, 0x8F1CDE, 0xF4979C, 0x46E8C7, 0x46ED09
 const Addr kUbi = {0xF298E4, 0x8F22DF, 0x8F22E5, 0xF497EC, 0x46EE7B, 0x46F2BD, 0x46F2C2,
                    "A3 28 EC 41 01 83 BE 2C 01 00 00 00", 0x141EC00, 0x141EC28, 0x8F1E64,
                    0x10EAB14, 0x8F0326, 0x8F0AA8, 0x42D818, 0x42D81E, 0x10B8044, 0x79F601, 0x7F3681, 0x142F084};
+const Addr kSteam = {scc::VA(0, 0xF298E4), scc::VA(0, 0x8F22DF), scc::VA(0, 0x8F22E5), scc::VA(0, 0xF497EC), scc::VA(0, 0x46EE7B), scc::VA(0, 0x46F2BD), scc::VA(0, 0x46F2C2),
+                   "A3 28 EC 41 01 83 BE 2C 01 00 00 00", scc::VA(0, 0x141EC00), scc::VA(0, 0x141EC28), scc::VA(0, 0x8F1E64),
+                   scc::VA(0, 0x10EAB14), scc::VA(0, 0x8F0326), scc::VA(0, 0x8F0AA8), scc::VA(0, 0x42D818), scc::VA(0, 0x42D81E), scc::VA(0, 0x10B8044), scc::VA(0, 0x79F601), scc::VA(0, 0x7F3681), scc::VA(0, 0x142F084)};
 const Addr* g_a = &kRetail;   // set in DllMain (InstallGame) for the running build
 
 // ---------------------------------------------------------------------------------------------
@@ -490,7 +493,7 @@ bool KnownExe() {
 }
 
 bool InExe(DWORD a) {
-    return a >= 0x400000 && a < 0x400000 + (scc::GameBuild() == scc::BUILD_UBI2015 ? 0x1122000u : 0x1121000u);
+    return a >= 0x400000 && a < 0x400000 + scc::GameImageSize();
 }
 
 // jmp rel32 at `at`, NOP-padded to n bytes (n <= 8).
@@ -938,7 +941,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     Log("ConvictionWindowed loaded");
     LoadSettings(true);  // Enable=0 still installs everything; it all passes through until switched on
     scc::g_pid = GetCurrentProcessId();
-    if (scc::IsGameProcess() && scc::GameBuild() == scc::BUILD_UBI2015) g_a = &kUbi;
+    if (scc::IsGameProcess() && scc::UbiLayout()) g_a = scc::GameBuild() == scc::BUILD_STEAM ? &kSteam : &kUbi;
     if (scc::IsGameProcess()) InstallGame();
     if (HANDLE h = CreateThread(nullptr, 0, Watcher, nullptr, 0, nullptr)) CloseHandle(h);
     return TRUE;
